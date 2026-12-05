@@ -1,7 +1,7 @@
 # Pi Prep Checklist
 
-> **Status:** Pi is ONLINE at 192.168.8.126 (real user `reekpi`, not `raspberrypi` as
-> originally assumed below). Real deployment path is `/home/reekpi/matrix-display/`,
+> **Status:** Pi is ONLINE at <PI_IP> (real user `<user>`, not `raspberrypi` as
+> originally assumed below). Real deployment path is `/home/<user>/matrix-display/`,
 > a git checkout tracking `git@github.com:reek4/gyro-matrix-display.git` — a
 > **different remote** than this local repo checkout
 > (`git@github.com:camptwright/gyro-matrix-display.git`). The Pi's checkout also has
@@ -23,9 +23,9 @@
     entries during the 2026-08-16 audit.
 
 [x] Back up the current matrix configuration:
-      scp reekpi@192.168.8.126:/home/reekpi/matrix-display/config/config.json \
+      scp <user>@<PI_IP>:/home/<user>/matrix-display/config/config.json \
           ./config/config.backup.json
-      scp reekpi@192.168.8.126:/home/reekpi/matrix-display/config/config_secrets.json \
+      scp <user>@<PI_IP>:/home/<user>/matrix-display/config/config_secrets.json \
           → stored at /Users/camptwright/.secrets/gyro-matrix-display/config_secrets.backup.json
           (chmod 600, NOT in any git repo)
 
@@ -34,8 +34,8 @@
     Not committed anywhere.
 
 [x] Full pre-change backup taken ON the Pi itself before any edits:
-      /home/reekpi/matrix-display-pre-hardening-backup-20260815.tar.gz
-    (systemd units + entire /home/reekpi/matrix-display tree, ~448MB)
+      /home/<user>/matrix-display-pre-hardening-backup-20260815.tar.gz
+    (systemd units + entire /home/<user>/matrix-display tree, ~448MB)
 ```
 
 ## Systemd service hardening
@@ -55,7 +55,7 @@ The actual gap was file permissions, which is fixed:
 
 ```
 [x] config/config_secrets.json permissions hardened: was 664 (group+world readable),
-    now chmod 600 (owner reekpi only; matrix-display.service runs as root so it can
+    now chmod 600 (owner user only; matrix-display.service runs as root so it can
     still read it regardless of file perms).
 [x] Confirmed no API keys/secrets inlined as Environment= in either unit file.
 [ ] EnvironmentFile= migration — not applicable; app does not consume secrets via
@@ -71,7 +71,7 @@ The matrix web configurator needs a `/healthz` endpoint for monitoring
 (Uptime Kuma probe, future K3s readiness/liveness).
 
 ```
-[x] Added to /home/reekpi/matrix-display/web_config.py (the file actually running
+[x] Added to /home/<user>/matrix-display/web_config.py (the file actually running
     on the Pi, ahead of the `/` route) and mirrored into this repo's
     gyro-matrix-display/web_config.py (same insertion point, ahead of `/`) — see
     deployment-gap note above for why both had to be edited by hand.

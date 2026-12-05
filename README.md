@@ -13,10 +13,10 @@ also lives on port 5000.
 
 | Item | Current state (verified 2026-09-30) |
 |---|---|
-| Host | `raspberrypi` at `192.168.20.11`, user `reekpi`, aarch64 |
-| Path | `/home/reekpi/matrix-display` |
+| Host | `raspberrypi` at `<PI_IP>`, user `<user>`, aarch64 |
+| Path | `/home/<user>/matrix-display` |
 | Service | `matrix-display.service` (runs `web_config.py`), active and enabled |
-| Health | `http://192.168.20.11:5000/healthz`; live frame at `/api/preview.png` |
+| Health | `http://<PI_IP>:5000/healthz`; live frame at `/api/preview.png` |
 | Runtime | Host-native Python/systemd; deliberately not containerized |
 | K3s | Not installed; swap remains enabled |
 
