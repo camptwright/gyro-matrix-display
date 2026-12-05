@@ -34,7 +34,7 @@ revisited here.)
    is gone). Treat any request to containerize `matrix-display.service` as
    a decision that needs a new ADR, not a routine change.
 3. **The Pi is not yet joined to K3s.** Per `docs/network/inventory.md` in
-   the parent repo, `pi-matrix` (192.168.8.126) is online with no cluster
+   the parent repo, `pi-matrix` (<PI_IP>) is online with no cluster
    role today; do not assume K3s-specific tooling (kubelet, taints) exists
    on the host yet — `PI-PREP.md`'s K3s prerequisites section is explicitly
    "do after Flint 2 cutover," not done.
