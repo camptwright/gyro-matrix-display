@@ -254,7 +254,7 @@ def control_brightness():
 
 HTML_TEMPLATE = """
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <title>Matrix Display Configuration</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -266,7 +266,7 @@ HTML_TEMPLATE = """
             --section-bg: #f8f9fa; --section-heading: #667eea;
             --label: #555; --input-border: #ddd;
             --input-bg: #ffffff; --input-text: #1a1a1a;
-            --accent: #667eea; --accent-hover: #5568d3;
+            --accent: #5563de; --accent-hover: #4453c8;
             --item-bg: #ffffff; --item-border: #ddd;
             --muted: #666;
         }
@@ -380,7 +380,7 @@ HTML_TEMPLATE = """
             background: var(--accent-hover);
         }
         button.danger {
-            background: #e74c3c;
+            background: #c0392b;
         }
         button.danger:hover {
             background: #c0392b;
@@ -420,7 +420,7 @@ HTML_TEMPLATE = """
             min-width: 50px;
         }
         .success {
-            background: #2ecc71;
+            background: #1e8449;
             color: white;
             padding: 10px;
             border-radius: 5px;
@@ -428,7 +428,7 @@ HTML_TEMPLATE = """
             display: none;
         }
         .error {
-            background: #e74c3c;
+            background: #c0392b;
             color: white;
             padding: 10px;
             border-radius: 5px;
@@ -444,7 +444,7 @@ HTML_TEMPLATE = """
             margin: 0;
         }
         .mode-buttons button.active-mode {
-            background: #2ecc71;
+            background: #1e8449;
         }
         .action-buttons {
             margin-top: 15px;
@@ -482,7 +482,7 @@ HTML_TEMPLATE = """
         .preview-hint {
             text-align: center;
             font-size: 0.85em;
-            color: var(--text-secondary, #888);
+            color: var(--muted);
             margin-top: 8px;
         }
     </style>
@@ -526,7 +526,7 @@ HTML_TEMPLATE = """
         <div class="section">
             <h2>Brightness</h2>
             <div class="brightness-control">
-                <label>Brightness Level:</label>
+                <label for="brightness">Brightness Level:</label>
                 <input type="range" id="brightness" min="0" max="100" value="{{ brightness }}" 
                        class="brightness-slider" oninput="updateBrightness(this.value)">
                 <span class="brightness-value" id="brightnessValue">{{ brightness }}%</span>
@@ -543,8 +543,8 @@ HTML_TEMPLATE = """
                     <input type="text" name="name" placeholder="e.g., New York" required>
                 </div>
                 <div class="form-group">
-                    <label>Time Zone:</label>
-                    <select name="timezone">
+                    <label for="clockTimezone">Time Zone:</label>
+                    <select name="timezone" id="clockTimezone">
                         <option value="America/New_York">America/New_York (EST/EDT)</option>
                         <option value="America/Chicago">America/Chicago (CST/CDT)</option>
                         <option value="America/Denver">America/Denver (MST/MDT)</option>
@@ -587,8 +587,8 @@ HTML_TEMPLATE = """
             <form hx-post="/htmx/favorites/add" hx-target="#favoritesList" hx-swap="innerHTML"
                   hx-on::after-request="if(event.detail.successful) this.reset()">
                 <div class="form-group">
-                    <label>League/Sport:</label>
-                    <select name="sport">
+                    <label for="favoriteSport">League/Sport:</label>
+                    <select name="sport" id="favoriteSport">
                         <option value="nfl">NFL</option>
                         <option value="nba">NBA</option>
                         <option value="mlb">MLB</option>
@@ -621,8 +621,8 @@ HTML_TEMPLATE = """
             <form hx-post="/htmx/fantasy/add" hx-target="#fantasyPlayersList" hx-swap="innerHTML"
                   hx-on::after-request="if(event.detail.successful) this.reset()">
                 <div class="form-group">
-                    <label>Sport:</label>
-                    <select name="sport">
+                    <label for="fantasySport">Sport:</label>
+                    <select name="sport" id="fantasySport">
                         <option value="nfl">NFL</option>
                         <option value="nba">NBA</option>
                         <option value="nhl">NHL</option>
@@ -713,13 +713,13 @@ HTML_TEMPLATE = """
                 </label>
             </div>
             <div class="form-group">
-                <label>Preferred Source:</label>
+                <label for="musicSource">Preferred Source:</label>
                 <select id="musicSource">
                     <option value="spotify">Spotify</option>
                 </select>
             </div>
             <div class="form-group">
-                <label>Polling Interval (seconds):</label>
+                <label for="musicPollingInterval">Polling Interval (seconds):</label>
                 <input type="number" id="musicPollingInterval" min="1" max="10" value="2">
             </div>
             <p style="font-size: 0.9em; color: #666; margin-top: 10px;">
@@ -735,7 +735,7 @@ HTML_TEMPLATE = """
             </p>
             
             <div class="form-group">
-                <label>Upload Type:</label>
+                <label for="uploadType">Upload Type:</label>
                 <select id="uploadType">
                     <option value="photo">Photo (PNG, JPG, JPEG)</option>
                     <option value="gif">GIF</option>
@@ -743,7 +743,7 @@ HTML_TEMPLATE = """
             </div>
             
             <div class="form-group">
-                <label>Select File:</label>
+                <label for="imageFile">Select File:</label>
                 <input type="file" id="imageFile" accept=".png,.jpg,.jpeg,.gif">
             </div>
             
@@ -761,7 +761,7 @@ HTML_TEMPLATE = """
         </div>
         
         <div style="text-align: center; margin-top: 30px;">
-            <button onclick="saveConfig()" style="background: #2ecc71; font-size: 16px; padding: 15px 30px;">
+            <button onclick="saveConfig()" style="background: #1e8449; font-size: 16px; padding: 15px 30px;">
                 💾 Save Configuration
             </button>
         </div>
