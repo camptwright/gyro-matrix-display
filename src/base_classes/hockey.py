@@ -28,9 +28,7 @@ class Hockey(SportsCore):
     def _extract_game_details(self, game_event: Dict) -> Optional[Dict]:
         """Extract relevant game details from ESPN NCAA FB API response."""
         # --- THIS METHOD MAY NEED ADJUSTMENTS FOR NCAA FB API DIFFERENCES ---
-        details, home_team, away_team, status, situation = (
-            self._extract_game_details_common(game_event)
-        )
+        details, home_team, away_team, status, situation = self._extract_game_details_common(game_event)
         if details is None or home_team is None or away_team is None or status is None:
             return
         try:
@@ -39,35 +37,19 @@ class Hockey(SportsCore):
             powerplay = False
             penalties = ""
             home_team_saves = next(
-                (
-                    int(c["displayValue"])
-                    for c in home_team["statistics"]
-                    if c.get("name") == "saves"
-                ),
+                (int(c["displayValue"]) for c in home_team["statistics"] if c.get("name") == "saves"),
                 0,
             )
             home_team_saves_per = next(
-                (
-                    float(c["displayValue"])
-                    for c in home_team["statistics"]
-                    if c.get("name") == "savePct"
-                ),
+                (float(c["displayValue"]) for c in home_team["statistics"] if c.get("name") == "savePct"),
                 0.0,
             )
             away_team_saves = next(
-                (
-                    int(c["displayValue"])
-                    for c in away_team["statistics"]
-                    if c.get("name") == "saves"
-                ),
+                (int(c["displayValue"]) for c in away_team["statistics"] if c.get("name") == "saves"),
                 0,
             )
             away_team_saves_per = next(
-                (
-                    float(c["displayValue"])
-                    for c in away_team["statistics"]
-                    if c.get("name") == "savePct"
-                ),
+                (float(c["displayValue"]) for c in away_team["statistics"] if c.get("name") == "savePct"),
                 0.0,
             )
 
@@ -117,9 +99,7 @@ class Hockey(SportsCore):
 
             # Basic validation (can be expanded)
             if not details["home_abbr"] or not details["away_abbr"]:
-                self.logger.warning(
-                    f"Missing team abbreviation in event: {details['id']}"
-                )
+                self.logger.warning(f"Missing team abbreviation in event: {details['id']}")
                 return None
 
             self.logger.debug(
@@ -168,15 +148,9 @@ class HockeyLive(Hockey, SportsLive):
     def _draw_scorebug_layout(self, game: Dict, force_clear: bool = False) -> None:
         """Draw the detailed scorebug layout for a live NCAA FB game."""  # Updated docstring
         try:
-            main_img = Image.new(
-                "RGBA", (self.display_width, self.display_height), (0, 0, 0, 255)
-            )
-            overlay = Image.new(
-                "RGBA", (self.display_width, self.display_height), (0, 0, 0, 0)
-            )
-            draw_overlay = ImageDraw.Draw(
-                overlay
-            )  # Draw text elements on overlay first
+            main_img = Image.new("RGBA", (self.display_width, self.display_height), (0, 0, 0, 255))
+            overlay = Image.new("RGBA", (self.display_width, self.display_height), (0, 0, 0, 0))
+            draw_overlay = ImageDraw.Draw(overlay)  # Draw text elements on overlay first
             home_logo = self._load_and_resize_logo(
                 game["home_id"],
                 game["home_abbr"],
@@ -191,14 +165,10 @@ class HockeyLive(Hockey, SportsLive):
             )
 
             if not home_logo or not away_logo:
-                self.logger.error(
-                    f"Failed to load logos for live game: {game.get('id')}"
-                )  # Changed log prefix
+                self.logger.error(f"Failed to load logos for live game: {game.get('id')}")  # Changed log prefix
                 # Draw placeholder text if logos fail
                 draw_final = ImageDraw.Draw(main_img.convert("RGB"))
-                self._draw_text_with_outline(
-                    draw_final, "Logo Error", (5, 5), self.fonts["status"]
-                )
+                self._draw_text_with_outline(draw_final, "Logo Error", (5, 5), self.fonts["status"])
                 self.display_manager.image.paste(main_img.convert("RGB"), (0, 0))
                 self.display_manager.update_display()
                 return
@@ -206,9 +176,7 @@ class HockeyLive(Hockey, SportsLive):
             center_y = self.display_height // 2
 
             # Draw logos (shifted slightly more inward than NHL perhaps)
-            home_x = (
-                self.display_width - home_logo.width + 10
-            )  # adjusted from 18 # Adjust position as needed
+            home_x = self.display_width - home_logo.width + 10  # adjusted from 18 # Adjust position as needed
             home_y = center_y - (home_logo.height // 2)
             main_img.paste(home_logo, (home_x, home_y), home_logo)
 
@@ -220,15 +188,11 @@ class HockeyLive(Hockey, SportsLive):
             # Note: Rankings are now handled in the records/rankings section below
 
             # Period/Quarter and Clock (Top center)
-            period_clock_text = (
-                f"{game.get('period_text', '')} {game.get('clock', '')}".strip()
-            )
+            period_clock_text = f"{game.get('period_text', '')} {game.get('clock', '')}".strip()
             if game.get("is_period_break"):
                 period_clock_text = game.get("status_text", "Period Break")
 
-            status_width = draw_overlay.textlength(
-                period_clock_text, font=self.fonts["time"]
-            )
+            status_width = draw_overlay.textlength(period_clock_text, font=self.fonts["time"])
             status_x = (self.display_width - status_width) // 2
             status_y = 1  # Position at top
             self._draw_text_with_outline(
@@ -244,12 +208,8 @@ class HockeyLive(Hockey, SportsLive):
             score_text = f"{away_score}-{home_score}"
             score_width = draw_overlay.textlength(score_text, font=self.fonts["score"])
             score_x = (self.display_width - score_width) // 2
-            score_y = (
-                self.display_height // 2
-            ) - 3  # centered #from 14 # Position score higher
-            self._draw_text_with_outline(
-                draw_overlay, score_text, (score_x, score_y), self.fonts["score"]
-            )
+            score_y = (self.display_height // 2) - 3  # centered #from 14 # Position score higher
+            self._draw_text_with_outline(draw_overlay, score_text, (score_x, score_y), self.fonts["score"])
 
             # Shots on Goal
             if self.show_shots_on_goal:
@@ -262,15 +222,11 @@ class HockeyLive(Hockey, SportsLive):
                 shots_y = self.display_height - shots_height - 1
                 shots_width = draw_overlay.textlength(shots_text, font=shots_font)
                 shots_x = (self.display_width - shots_width) // 2
-                self._draw_text_with_outline(
-                    draw_overlay, shots_text, (shots_x, shots_y), shots_font
-                )
+                self._draw_text_with_outline(draw_overlay, shots_text, (shots_x, shots_y), shots_font)
 
             # Draw odds if available
             if "odds" in game and game["odds"]:
-                self._draw_dynamic_odds(
-                    draw_overlay, game["odds"], self.display_width, self.display_height
-                )
+                self._draw_dynamic_odds(draw_overlay, game["odds"], self.display_width, self.display_height)
 
             # Draw records or rankings if enabled
             if self.show_records or self.show_ranking:
@@ -279,9 +235,7 @@ class HockeyLive(Hockey, SportsLive):
                     self.logger.debug("Loaded 6px record font successfully")
                 except IOError:
                     record_font = ImageFont.load_default()
-                    self.logger.warning(
-                        f"Failed to load 6px font, using default font (size: {record_font.size})"
-                    )
+                    self.logger.warning(f"Failed to load 6px font, using default font (size: {record_font.size})")
 
                 # Get team abbreviations
                 away_abbr = game.get("away_abbr", "")
@@ -353,9 +307,7 @@ class HockeyLive(Hockey, SportsLive):
                         home_text = ""
 
                     if home_text:
-                        home_record_bbox = draw_overlay.textbbox(
-                            (0, 0), home_text, font=record_font
-                        )
+                        home_record_bbox = draw_overlay.textbbox((0, 0), home_text, font=record_font)
                         home_record_width = home_record_bbox[2] - home_record_bbox[0]
                         home_record_x = self.display_width - home_record_width - 3
                         self.logger.debug(
@@ -377,6 +329,4 @@ class HockeyLive(Hockey, SportsLive):
             self.display_manager.update_display()  # Update display here for live
 
         except Exception as e:
-            self.logger.error(
-                f"Error displaying live Hockey game: {e}", exc_info=True
-            )  # Changed log prefix
+            self.logger.error(f"Error displaying live Hockey game: {e}", exc_info=True)  # Changed log prefix

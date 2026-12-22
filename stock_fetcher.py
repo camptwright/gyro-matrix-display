@@ -20,13 +20,30 @@ logger = logging.getLogger(__name__)
 # hobbyist ticker list is likely to contain; anything unmapped just logs and
 # returns None like any other fetch failure.
 _COINGECKO_IDS = {
-    "BTC": "bitcoin", "ETH": "ethereum", "DOGE": "dogecoin", "LTC": "litecoin",
-    "XRP": "ripple", "ADA": "cardano", "SOL": "solana", "DOT": "polkadot",
-    "MATIC": "matic-network", "BNB": "binancecoin", "USDT": "tether",
-    "USDC": "usd-coin", "AVAX": "avalanche-2", "SHIB": "shiba-inu",
-    "LINK": "chainlink", "ATOM": "cosmos", "XLM": "stellar", "TRX": "tron",
-    "UNI": "uniswap", "ETC": "ethereum-classic", "XMR": "monero",
-    "BCH": "bitcoin-cash", "ALGO": "algorand", "FIL": "filecoin",
+    "BTC": "bitcoin",
+    "ETH": "ethereum",
+    "DOGE": "dogecoin",
+    "LTC": "litecoin",
+    "XRP": "ripple",
+    "ADA": "cardano",
+    "SOL": "solana",
+    "DOT": "polkadot",
+    "MATIC": "matic-network",
+    "BNB": "binancecoin",
+    "USDT": "tether",
+    "USDC": "usd-coin",
+    "AVAX": "avalanche-2",
+    "SHIB": "shiba-inu",
+    "LINK": "chainlink",
+    "ATOM": "cosmos",
+    "XLM": "stellar",
+    "TRX": "tron",
+    "UNI": "uniswap",
+    "ETC": "ethereum-classic",
+    "XMR": "monero",
+    "BCH": "bitcoin-cash",
+    "ALGO": "algorand",
+    "FIL": "filecoin",
 }
 
 
@@ -62,6 +79,7 @@ def _load_alphavantage_key() -> str:
     no card required)."""
     import json
     import os
+
     script_dir = os.path.dirname(os.path.abspath(__file__))
     secrets_path = os.path.join(script_dir, "config", "config_secrets.json")
     try:

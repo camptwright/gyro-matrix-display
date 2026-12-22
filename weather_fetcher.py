@@ -16,32 +16,65 @@ logger = logging.getLogger(__name__)
 # display_assets.py's get_weather_icon() can match, either exactly or via
 # its substring fallback ('rain' in condition_lower, etc.)
 _WMO_CONDITIONS = {
-    0: "Clear", 1: "Clear",
+    0: "Clear",
+    1: "Clear",
     2: "Partly Cloudy",
     3: "Overcast",
-    45: "Fog", 48: "Fog",
-    51: "Rain", 53: "Rain", 55: "Rain",
-    56: "Rain", 57: "Rain",
-    61: "Rain", 63: "Rain", 65: "Rain",
-    66: "Rain", 67: "Rain",
-    71: "Snow", 73: "Snow", 75: "Snow", 77: "Snow",
-    80: "Rain", 81: "Rain", 82: "Rain",
-    85: "Snow", 86: "Snow",
-    95: "Thunderstorm", 96: "Thunderstorm", 99: "Thunderstorm",
+    45: "Fog",
+    48: "Fog",
+    51: "Rain",
+    53: "Rain",
+    55: "Rain",
+    56: "Rain",
+    57: "Rain",
+    61: "Rain",
+    63: "Rain",
+    65: "Rain",
+    66: "Rain",
+    67: "Rain",
+    71: "Snow",
+    73: "Snow",
+    75: "Snow",
+    77: "Snow",
+    80: "Rain",
+    81: "Rain",
+    82: "Rain",
+    85: "Snow",
+    86: "Snow",
+    95: "Thunderstorm",
+    96: "Thunderstorm",
+    99: "Thunderstorm",
 }
 
 _WMO_DESCRIPTIONS = {
-    0: "clear sky", 1: "mainly clear", 2: "partly cloudy", 3: "overcast",
-    45: "fog", 48: "depositing rime fog",
-    51: "light drizzle", 53: "moderate drizzle", 55: "dense drizzle",
-    56: "light freezing drizzle", 57: "dense freezing drizzle",
-    61: "slight rain", 63: "moderate rain", 65: "heavy rain",
-    66: "light freezing rain", 67: "heavy freezing rain",
-    71: "slight snow fall", 73: "moderate snow fall", 75: "heavy snow fall",
+    0: "clear sky",
+    1: "mainly clear",
+    2: "partly cloudy",
+    3: "overcast",
+    45: "fog",
+    48: "depositing rime fog",
+    51: "light drizzle",
+    53: "moderate drizzle",
+    55: "dense drizzle",
+    56: "light freezing drizzle",
+    57: "dense freezing drizzle",
+    61: "slight rain",
+    63: "moderate rain",
+    65: "heavy rain",
+    66: "light freezing rain",
+    67: "heavy freezing rain",
+    71: "slight snow fall",
+    73: "moderate snow fall",
+    75: "heavy snow fall",
     77: "snow grains",
-    80: "slight rain showers", 81: "moderate rain showers", 82: "violent rain showers",
-    85: "slight snow showers", 86: "heavy snow showers",
-    95: "thunderstorm", 96: "thunderstorm with slight hail", 99: "thunderstorm with heavy hail",
+    80: "slight rain showers",
+    81: "moderate rain showers",
+    82: "violent rain showers",
+    85: "slight snow showers",
+    86: "heavy snow showers",
+    95: "thunderstorm",
+    96: "thunderstorm with slight hail",
+    99: "thunderstorm with heavy hail",
 }
 
 _GEOCODE_URL = "https://geocoding-api.open-meteo.com/v1/search"
@@ -72,7 +105,7 @@ def _geocode(city: str, state: str) -> Optional[tuple]:
         match = results[0]
         if state:
             for r in results:
-                admin1 = (r.get("admin1") or "")
+                admin1 = r.get("admin1") or ""
                 if state.lower() in admin1.lower() or admin1.lower().startswith(state.lower()):
                     match = r
                     break
@@ -104,7 +137,7 @@ def fetch_weather(city: str, state: str, api_key: str = "") -> Optional[Dict[str
                 "latitude": lat,
                 "longitude": lon,
                 "current": "temperature_2m,apparent_temperature,relative_humidity_2m,"
-                           "wind_speed_10m,weather_code,is_day",
+                "wind_speed_10m,weather_code,is_day",
                 "temperature_unit": "fahrenheit",
                 "wind_speed_unit": "mph",
                 "timezone": "auto",

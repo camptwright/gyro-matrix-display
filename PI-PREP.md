@@ -80,10 +80,10 @@ The matrix web configurator needs a `/healthz` endpoint for monitoring
 Implementation added:
 
 ```python
-@app.route('/healthz')
+@app.route("/healthz")
 def healthz():
     """Liveness check -- always returns 200 if the process is running."""
-    return {'status': 'ok'}, 200
+    return {"status": "ok"}, 200
 ```
 
 Verified after `sudo systemctl restart web-config`:

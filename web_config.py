@@ -37,25 +37,15 @@ def load_config():
         "crypto": {"enabled": True, "symbols": []},
         "fantasy_players": [],
         "weather_locations": [],
-        "fantasy_mode": {
-            "enabled": True
-        },
-        "stocks_mode": {
-            "enabled": True
-        },
-        "weather_mode": {
-            "enabled": True
-        },
-        "music": {
-            "enabled": False,
-            "preferred_source": "spotify",
-            "POLLING_INTERVAL_SECONDS": 2
-        }
+        "fantasy_mode": {"enabled": True},
+        "stocks_mode": {"enabled": True},
+        "weather_mode": {"enabled": True},
+        "music": {"enabled": False, "preferred_source": "spotify", "POLLING_INTERVAL_SECONDS": 2},
     }
-    
+
     if os.path.exists(CONFIG_FILE):
         try:
-            with open(CONFIG_FILE, 'r') as f:
+            with open(CONFIG_FILE, "r") as f:
                 config = json.load(f)
                 # Merge with defaults
                 for key, value in default_config.items():
@@ -70,7 +60,7 @@ def load_config():
         config_dir = os.path.dirname(CONFIG_FILE)
         if config_dir:  # Only create dir if there's a directory component
             os.makedirs(config_dir, exist_ok=True)
-        with open(CONFIG_FILE, 'w') as f:
+        with open(CONFIG_FILE, "w") as f:
             json.dump(default_config, f, indent=2)
         return default_config
 
@@ -81,14 +71,17 @@ def save_config(config):
         config_dir = os.path.dirname(CONFIG_FILE)
         if config_dir:  # Only create dir if there's a directory component
             os.makedirs(config_dir, exist_ok=True)
-        with open(CONFIG_FILE, 'w') as f:
+        with open(CONFIG_FILE, "w") as f:
             json.dump(config, f, indent=2)
         print(f"Config saved to: {CONFIG_FILE}")
-        print(f"Config contents: sports={len(config.get('sports', []))}, stocks={len(config.get('stocks', []))}, crypto={len(config.get('crypto', []))}, fantasy_players={len(config.get('fantasy_players', []))}, weather={len(config.get('weather_locations', []))}")
+        print(
+            f"Config contents: sports={len(config.get('sports', []))}, stocks={len(config.get('stocks', []))}, crypto={len(config.get('crypto', []))}, fantasy_players={len(config.get('fantasy_players', []))}, weather={len(config.get('weather_locations', []))}"
+        )
         return True
     except Exception as e:
         print(f"Error saving config: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 
@@ -125,6 +118,7 @@ def start_display_controller():
             except Exception as e:
                 print(f"Error in display loop: {e}")
                 import traceback
+
                 traceback.print_exc()
 
         threading.Thread(target=run_display, daemon=True, name="display-update").start()
@@ -132,6 +126,7 @@ def start_display_controller():
     except Exception as e:
         print(f"Error initializing display controller: {e}")
         import traceback
+
         traceback.print_exc()
 
 
@@ -141,6 +136,7 @@ def _music_action(method_name):
         if not manager:
             raise RuntimeError("Music manager not available")
         getattr(manager, method_name)()
+
     return action
 
 
@@ -180,19 +176,21 @@ def _require_controller():
     return display_controller
 
 
-@app.route('/api/control/state', methods=['GET'])
+@app.route("/api/control/state", methods=["GET"])
 def control_state():
     try:
         controller = _require_controller()
-        return jsonify({
-            "current_mode": controller.current_mode,
-            "modes": controller.modes,
-        })
+        return jsonify(
+            {
+                "current_mode": controller.current_mode,
+                "modes": controller.modes,
+            }
+        )
     except Exception as e:
         return jsonify({"error": str(e)}), 503
 
 
-@app.route('/api/control/mode', methods=['POST'])
+@app.route("/api/control/mode", methods=["POST"])
 def control_mode():
     try:
         controller = _require_controller()
@@ -212,15 +210,17 @@ def control_mode():
         else:
             return jsonify({"error": "Request must include 'mode' or 'direction'"}), 400
 
-        return jsonify({
-            "current_mode": controller.current_mode,
-            "modes": controller.modes,
-        })
+        return jsonify(
+            {
+                "current_mode": controller.current_mode,
+                "modes": controller.modes,
+            }
+        )
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
 
-@app.route('/api/control/action', methods=['POST'])
+@app.route("/api/control/action", methods=["POST"])
 def control_action():
     try:
         controller = _require_controller()
@@ -235,7 +235,7 @@ def control_action():
         return jsonify({"error": str(e)}), 500
 
 
-@app.route('/api/control/brightness', methods=['POST'])
+@app.route("/api/control/brightness", methods=["POST"])
 def control_brightness():
     """Sets an absolute brightness value (0-100) -- distinct from the
     brightness_up/brightness_down step actions in CONTROL_ACTIONS, for a
@@ -244,7 +244,7 @@ def control_brightness():
         controller = _require_controller()
         body = request.get_json(force=True, silent=True) or {}
         value = max(0, min(100, int(body.get("brightness"))))
-        controller.config['brightness'] = value
+        controller.config["brightness"] = value
         controller.matrix.set_brightness(value)
         controller.save_config()
         return jsonify({"success": True, "brightness": value})
@@ -1252,7 +1252,7 @@ def _render_ticker_list(list_key, symbols):
         return ""
     items = []
     for idx, ticker in enumerate(symbols):
-        items.append(f'''
+        items.append(f"""
             <div class="item">
                 <div class="item-info"><strong>{_esc(ticker)}</strong></div>
                 <div class="item-actions">
@@ -1260,7 +1260,7 @@ def _render_ticker_list(list_key, symbols):
                             hx-target="#{list_key}List" hx-swap="innerHTML"
                             hx-confirm="Remove {_esc(ticker)}?">Remove</button>
                 </div>
-            </div>''')
+            </div>""")
     return "".join(items)
 
 
@@ -1272,7 +1272,7 @@ def _render_weather_list(locations):
         name = _esc(loc.get("name", ""))
         city = _esc(loc.get("city", ""))
         state = _esc(loc.get("state", ""))
-        items.append(f'''
+        items.append(f"""
             <div class="item">
                 <div class="item-info"><strong>{name}</strong> - {city}, {state}</div>
                 <div class="item-actions">
@@ -1280,16 +1280,16 @@ def _render_weather_list(locations):
                             hx-target="#weatherList" hx-swap="innerHTML"
                             hx-confirm="Remove {name}?">Remove</button>
                 </div>
-            </div>''')
+            </div>""")
     return "".join(items)
 
 
-@app.route('/htmx/stocks/add', methods=['POST'])
+@app.route("/htmx/stocks/add", methods=["POST"])
 def htmx_add_stock():
-    ticker = request.form.get('ticker', '').strip().upper()
+    ticker = request.form.get("ticker", "").strip().upper()
     config = load_config()
-    stocks = config.setdefault('stocks', {})
-    symbols = stocks.setdefault('symbols', [])
+    stocks = config.setdefault("stocks", {})
+    symbols = stocks.setdefault("symbols", [])
     if ticker and ticker not in symbols:
         symbols.append(ticker)
         save_config(config)
@@ -1298,13 +1298,13 @@ def htmx_add_stock():
                 display_controller.reload_config()
             except Exception as e:
                 print(f"Could not reload config after stock add: {e}")
-    return _render_ticker_list('stocks', symbols)
+    return _render_ticker_list("stocks", symbols)
 
 
-@app.route('/htmx/stocks/remove/<int:idx>', methods=['DELETE'])
+@app.route("/htmx/stocks/remove/<int:idx>", methods=["DELETE"])
 def htmx_remove_stock(idx):
     config = load_config()
-    symbols = config.setdefault('stocks', {}).setdefault('symbols', [])
+    symbols = config.setdefault("stocks", {}).setdefault("symbols", [])
     if 0 <= idx < len(symbols):
         symbols.pop(idx)
         save_config(config)
@@ -1313,15 +1313,15 @@ def htmx_remove_stock(idx):
                 display_controller.reload_config()
             except Exception as e:
                 print(f"Could not reload config after stock remove: {e}")
-    return _render_ticker_list('stocks', symbols)
+    return _render_ticker_list("stocks", symbols)
 
 
-@app.route('/htmx/crypto/add', methods=['POST'])
+@app.route("/htmx/crypto/add", methods=["POST"])
 def htmx_add_crypto():
-    ticker = request.form.get('ticker', '').strip().upper()
+    ticker = request.form.get("ticker", "").strip().upper()
     config = load_config()
-    crypto = config.setdefault('crypto', {})
-    symbols = crypto.setdefault('symbols', [])
+    crypto = config.setdefault("crypto", {})
+    symbols = crypto.setdefault("symbols", [])
     if ticker and ticker not in symbols:
         symbols.append(ticker)
         save_config(config)
@@ -1330,13 +1330,13 @@ def htmx_add_crypto():
                 display_controller.reload_config()
             except Exception as e:
                 print(f"Could not reload config after crypto add: {e}")
-    return _render_ticker_list('crypto', symbols)
+    return _render_ticker_list("crypto", symbols)
 
 
-@app.route('/htmx/crypto/remove/<int:idx>', methods=['DELETE'])
+@app.route("/htmx/crypto/remove/<int:idx>", methods=["DELETE"])
 def htmx_remove_crypto(idx):
     config = load_config()
-    symbols = config.setdefault('crypto', {}).setdefault('symbols', [])
+    symbols = config.setdefault("crypto", {}).setdefault("symbols", [])
     if 0 <= idx < len(symbols):
         symbols.pop(idx)
         save_config(config)
@@ -1345,18 +1345,18 @@ def htmx_remove_crypto(idx):
                 display_controller.reload_config()
             except Exception as e:
                 print(f"Could not reload config after crypto remove: {e}")
-    return _render_ticker_list('crypto', symbols)
+    return _render_ticker_list("crypto", symbols)
 
 
-@app.route('/htmx/weather/add', methods=['POST'])
+@app.route("/htmx/weather/add", methods=["POST"])
 def htmx_add_weather():
-    name = request.form.get('name', '').strip()
-    city = request.form.get('city', '').strip()
-    state = request.form.get('state', '').strip()
+    name = request.form.get("name", "").strip()
+    city = request.form.get("city", "").strip()
+    state = request.form.get("state", "").strip()
     config = load_config()
-    locations = config.setdefault('weather_locations', [])
+    locations = config.setdefault("weather_locations", [])
     if name and city and state:
-        locations.append({'name': name, 'city': city, 'state': state})
+        locations.append({"name": name, "city": city, "state": state})
         save_config(config)
         if display_controller is not None:
             try:
@@ -1366,10 +1366,10 @@ def htmx_add_weather():
     return _render_weather_list(locations)
 
 
-@app.route('/htmx/weather/remove/<int:idx>', methods=['DELETE'])
+@app.route("/htmx/weather/remove/<int:idx>", methods=["DELETE"])
 def htmx_remove_weather(idx):
     config = load_config()
-    locations = config.setdefault('weather_locations', [])
+    locations = config.setdefault("weather_locations", [])
     if 0 <= idx < len(locations):
         locations.pop(idx)
         save_config(config)
@@ -1385,6 +1385,7 @@ def htmx_remove_weather(idx):
 # Same pattern as stocks/crypto/weather above: each route is the sole
 # authority for its own config key.
 
+
 def _render_clock_list(locations):
     if not locations:
         return ""
@@ -1392,7 +1393,7 @@ def _render_clock_list(locations):
     for idx, loc in enumerate(locations):
         name = _esc(loc.get("name", ""))
         tz = _esc(loc.get("timezone", ""))
-        items.append(f'''
+        items.append(f"""
             <div class="item">
                 <div class="item-info"><strong>{name}</strong> - {tz}</div>
                 <div class="item-actions">
@@ -1400,7 +1401,7 @@ def _render_clock_list(locations):
                             hx-target="#clockList" hx-swap="innerHTML"
                             hx-confirm="Remove {name}?">Remove</button>
                 </div>
-            </div>''')
+            </div>""")
     return "".join(items)
 
 
@@ -1412,7 +1413,7 @@ def _render_sports_list(sports):
         name = _esc(item.get("name", ""))
         sid = item.get("id")
         suffix = f" - {_esc(sid)}" if sid else ""
-        items.append(f'''
+        items.append(f"""
             <div class="item">
                 <div class="item-info"><strong>{name}</strong>{suffix}</div>
                 <div class="item-actions">
@@ -1420,7 +1421,7 @@ def _render_sports_list(sports):
                             hx-target="#sportsList" hx-swap="innerHTML"
                             hx-confirm="Remove {name}?">Remove</button>
                 </div>
-            </div>''')
+            </div>""")
     return "".join(items)
 
 
@@ -1431,7 +1432,7 @@ def _render_favorites_list(teams):
     for idx, item in enumerate(teams):
         team = _esc(item.get("team", ""))
         sport = _esc(item.get("sport", "").upper())
-        items.append(f'''
+        items.append(f"""
             <div class="item">
                 <div class="item-info"><strong>{team}</strong> - {sport}</div>
                 <div class="item-actions">
@@ -1439,7 +1440,7 @@ def _render_favorites_list(teams):
                             hx-target="#favoritesList" hx-swap="innerHTML"
                             hx-confirm="Remove {team}?">Remove</button>
                 </div>
-            </div>''')
+            </div>""")
     return "".join(items)
 
 
@@ -1451,7 +1452,7 @@ def _render_fantasy_list(players):
         name = _esc(item.get("name", ""))
         team = _esc(item.get("team") or "N/A")
         sport = _esc((item.get("sport") or "nfl").upper())
-        items.append(f'''
+        items.append(f"""
             <div class="item">
                 <div class="item-info"><strong>{name}</strong> - {team} ({sport})</div>
                 <div class="item-actions">
@@ -1459,7 +1460,7 @@ def _render_fantasy_list(players):
                             hx-target="#fantasyPlayersList" hx-swap="innerHTML"
                             hx-confirm="Remove {name}?">Remove</button>
                 </div>
-            </div>''')
+            </div>""")
     return "".join(items)
 
 
@@ -1471,23 +1472,23 @@ def _reload_controller():
             print(f"Could not reload config: {e}")
 
 
-@app.route('/htmx/clock/add', methods=['POST'])
+@app.route("/htmx/clock/add", methods=["POST"])
 def htmx_add_clock():
-    name = request.form.get('name', '').strip()
-    timezone = request.form.get('timezone', '').strip()
+    name = request.form.get("name", "").strip()
+    timezone = request.form.get("timezone", "").strip()
     config = load_config()
-    locations = config.setdefault('clock_locations', [])
+    locations = config.setdefault("clock_locations", [])
     if name and timezone:
-        locations.append({'name': name, 'timezone': timezone})
+        locations.append({"name": name, "timezone": timezone})
         save_config(config)
         _reload_controller()
     return _render_clock_list(locations)
 
 
-@app.route('/htmx/clock/remove/<int:idx>', methods=['DELETE'])
+@app.route("/htmx/clock/remove/<int:idx>", methods=["DELETE"])
 def htmx_remove_clock(idx):
     config = load_config()
-    locations = config.setdefault('clock_locations', [])
+    locations = config.setdefault("clock_locations", [])
     if 0 <= idx < len(locations):
         locations.pop(idx)
         save_config(config)
@@ -1495,23 +1496,23 @@ def htmx_remove_clock(idx):
     return _render_clock_list(locations)
 
 
-@app.route('/htmx/sports/add', methods=['POST'])
+@app.route("/htmx/sports/add", methods=["POST"])
 def htmx_add_sport():
-    name = request.form.get('name', '').strip()
-    sport_id = request.form.get('id', '').strip()
+    name = request.form.get("name", "").strip()
+    sport_id = request.form.get("id", "").strip()
     config = load_config()
-    sports = config.setdefault('sports', [])
+    sports = config.setdefault("sports", [])
     if name:
-        sports.append({'name': name, 'id': sport_id or None})
+        sports.append({"name": name, "id": sport_id or None})
         save_config(config)
         _reload_controller()
     return _render_sports_list(sports)
 
 
-@app.route('/htmx/sports/remove/<int:idx>', methods=['DELETE'])
+@app.route("/htmx/sports/remove/<int:idx>", methods=["DELETE"])
 def htmx_remove_sport(idx):
     config = load_config()
-    sports = config.setdefault('sports', [])
+    sports = config.setdefault("sports", [])
     if 0 <= idx < len(sports):
         sports.pop(idx)
         save_config(config)
@@ -1519,28 +1520,25 @@ def htmx_remove_sport(idx):
     return _render_sports_list(sports)
 
 
-@app.route('/htmx/favorites/add', methods=['POST'])
+@app.route("/htmx/favorites/add", methods=["POST"])
 def htmx_add_favorite():
-    sport = request.form.get('sport', '').strip().lower()
-    team = request.form.get('team', '').strip().upper()
+    sport = request.form.get("sport", "").strip().lower()
+    team = request.form.get("team", "").strip().upper()
     config = load_config()
-    teams = config.setdefault('favorite_teams', [])
+    teams = config.setdefault("favorite_teams", [])
     if sport and team:
-        is_duplicate = any(
-            t.get('sport', '').lower() == sport and t.get('team', '').upper() == team
-            for t in teams
-        )
+        is_duplicate = any(t.get("sport", "").lower() == sport and t.get("team", "").upper() == team for t in teams)
         if not is_duplicate:
-            teams.append({'sport': sport, 'team': team})
+            teams.append({"sport": sport, "team": team})
             save_config(config)
             _reload_controller()
     return _render_favorites_list(teams)
 
 
-@app.route('/htmx/favorites/remove/<int:idx>', methods=['DELETE'])
+@app.route("/htmx/favorites/remove/<int:idx>", methods=["DELETE"])
 def htmx_remove_favorite(idx):
     config = load_config()
-    teams = config.setdefault('favorite_teams', [])
+    teams = config.setdefault("favorite_teams", [])
     if 0 <= idx < len(teams):
         teams.pop(idx)
         save_config(config)
@@ -1548,31 +1546,31 @@ def htmx_remove_favorite(idx):
     return _render_favorites_list(teams)
 
 
-@app.route('/htmx/fantasy/add', methods=['POST'])
+@app.route("/htmx/fantasy/add", methods=["POST"])
 def htmx_add_fantasy():
-    sport = request.form.get('sport', '').strip().lower() or 'nfl'
-    name = request.form.get('name', '').strip()
-    team = request.form.get('team', '').strip().upper()
+    sport = request.form.get("sport", "").strip().lower() or "nfl"
+    name = request.form.get("name", "").strip()
+    team = request.form.get("team", "").strip().upper()
     config = load_config()
-    players = config.setdefault('fantasy_players', [])
+    players = config.setdefault("fantasy_players", [])
     if name and team:
         is_duplicate = any(
-            p.get('name', '').lower() == name.lower()
-            and (p.get('team') or '').upper() == team
-            and (p.get('sport') or '').lower() == sport
+            p.get("name", "").lower() == name.lower()
+            and (p.get("team") or "").upper() == team
+            and (p.get("sport") or "").lower() == sport
             for p in players
         )
         if not is_duplicate:
-            players.append({'name': name, 'team': team, 'sport': sport})
+            players.append({"name": name, "team": team, "sport": sport})
             save_config(config)
             _reload_controller()
     return _render_fantasy_list(players)
 
 
-@app.route('/htmx/fantasy/remove/<int:idx>', methods=['DELETE'])
+@app.route("/htmx/fantasy/remove/<int:idx>", methods=["DELETE"])
 def htmx_remove_fantasy(idx):
     config = load_config()
-    players = config.setdefault('fantasy_players', [])
+    players = config.setdefault("fantasy_players", [])
     if 0 <= idx < len(players):
         players.pop(idx)
         save_config(config)
@@ -1580,73 +1578,79 @@ def htmx_remove_fantasy(idx):
     return _render_fantasy_list(players)
 
 
-@app.route('/api/preview.png')
+@app.route("/api/preview.png")
 def preview_png():
     """Live PNG of the exact frame last pushed toward the real panel -
     powers the dashboard's Live Preview card. Scaled 8x with nearest-
     neighbor in MatrixDisplay.get_preview_png() so it reads as a matrix
     of LEDs rather than a blurry photo."""
-    if display_controller is None or getattr(display_controller, 'matrix', None) is None:
+    if display_controller is None or getattr(display_controller, "matrix", None) is None:
         return jsonify({"error": "Display controller not running"}), 503
     png_bytes = display_controller.matrix.get_preview_png(scale=8)
     if png_bytes is None:
         return jsonify({"error": "No frame rendered yet"}), 503
-    return Response(png_bytes, mimetype='image/png', headers={
-        'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
-    })
+    return Response(
+        png_bytes,
+        mimetype="image/png",
+        headers={
+            "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        },
+    )
 
 
-@app.route('/healthz')
+@app.route("/healthz")
 def healthz():
     """Liveness check -- always returns 200 if the process is running."""
-    return {'status': 'ok'}, 200
+    return {"status": "ok"}, 200
 
 
-@app.route('/')
+@app.route("/")
 def index():
     """Main configuration page"""
     config = load_config()
-    stocks_fragment = _render_ticker_list('stocks', config.get('stocks', {}).get('symbols', []))
-    crypto_fragment = _render_ticker_list('crypto', config.get('crypto', {}).get('symbols', []))
-    weather_fragment = _render_weather_list(config.get('weather_locations', []))
-    clock_fragment = _render_clock_list(config.get('clock_locations', []))
-    sports_fragment = _render_sports_list(config.get('sports', []))
-    favorites_fragment = _render_favorites_list(config.get('favorite_teams', []))
-    fantasy_fragment = _render_fantasy_list(config.get('fantasy_players', []))
-    return render_template_string(HTML_TEMPLATE,
-                                 config_json=json.dumps(config),
-                                 brightness=config.get('brightness', 50),
-                                 stocks_fragment=stocks_fragment,
-                                 crypto_fragment=crypto_fragment,
-                                 weather_fragment=weather_fragment,
-                                 clock_fragment=clock_fragment,
-                                 sports_fragment=sports_fragment,
-                                 favorites_fragment=favorites_fragment,
-                                 fantasy_fragment=fantasy_fragment)
+    stocks_fragment = _render_ticker_list("stocks", config.get("stocks", {}).get("symbols", []))
+    crypto_fragment = _render_ticker_list("crypto", config.get("crypto", {}).get("symbols", []))
+    weather_fragment = _render_weather_list(config.get("weather_locations", []))
+    clock_fragment = _render_clock_list(config.get("clock_locations", []))
+    sports_fragment = _render_sports_list(config.get("sports", []))
+    favorites_fragment = _render_favorites_list(config.get("favorite_teams", []))
+    fantasy_fragment = _render_fantasy_list(config.get("fantasy_players", []))
+    return render_template_string(
+        HTML_TEMPLATE,
+        config_json=json.dumps(config),
+        brightness=config.get("brightness", 50),
+        stocks_fragment=stocks_fragment,
+        crypto_fragment=crypto_fragment,
+        weather_fragment=weather_fragment,
+        clock_fragment=clock_fragment,
+        sports_fragment=sports_fragment,
+        favorites_fragment=favorites_fragment,
+        fantasy_fragment=fantasy_fragment,
+    )
 
 
 _REMOTE_DIR = os.path.join(_script_dir, "matrix-display-remote")
 
 
-@app.route('/remote')
+@app.route("/remote")
 def remote():
     """Mobile-friendly PWA remote control (mode switching, navigation,
     brightness) -- replaces the old BLE gyroscope remote."""
     return send_from_directory(_REMOTE_DIR, "index.html")
 
 
-@app.route('/manifest.json')
+@app.route("/manifest.json")
 def remote_manifest():
     return send_from_directory(_REMOTE_DIR, "manifest.json")
 
 
-@app.route('/api/config', methods=['GET'])
+@app.route("/api/config", methods=["GET"])
 def get_config():
     """Get current configuration"""
     return jsonify(load_config())
 
 
-@app.route('/api/save', methods=['POST'])
+@app.route("/api/save", methods=["POST"])
 def save_config_api():
     """Save configuration and reload display controller"""
     try:
@@ -1658,7 +1662,15 @@ def save_config_api():
         # but must not let a stale in-browser copy of the htmx-managed
         # lists overwrite what's actually on disk.
         current = load_config()
-        for key in ("stocks", "crypto", "weather_locations", "clock_locations", "sports", "favorite_teams", "fantasy_players"):
+        for key in (
+            "stocks",
+            "crypto",
+            "weather_locations",
+            "clock_locations",
+            "sports",
+            "favorite_teams",
+            "fantasy_players",
+        ):
             config[key] = current.get(key, config.get(key))
         if save_config(config):
             # web_config.py and the DisplayController share one process
@@ -1673,7 +1685,7 @@ def save_config_api():
             except Exception as reload_err:
                 # Reload failed, but config was saved
                 print(f"Could not trigger config reload: {reload_err}")
-            
+
             return jsonify({"success": True})
         else:
             return jsonify({"success": False, "error": "Failed to save config"}), 500
@@ -1681,115 +1693,116 @@ def save_config_api():
         return jsonify({"success": False, "error": str(e)}), 500
 
 
-@app.route('/api/images/upload', methods=['POST'])
+@app.route("/api/images/upload", methods=["POST"])
 def upload_image():
     """Upload an image or GIF file"""
     try:
         print(f"Upload request received. Files: {list(request.files.keys())}")
         print(f"Form data: {dict(request.form)}")
-        
-        if 'file' not in request.files:
+
+        if "file" not in request.files:
             print("ERROR: No 'file' in request.files")
             return jsonify({"success": False, "error": "No file provided"}), 400
-        
-        file = request.files['file']
-        upload_type = request.form.get('type', 'photo')
-        
+
+        file = request.files["file"]
+        upload_type = request.form.get("type", "photo")
+
         print(f"File: {file.filename}, Type: {upload_type}")
-        
-        if file.filename == '':
+
+        if file.filename == "":
             print("ERROR: Empty filename")
             return jsonify({"success": False, "error": "No file selected"}), 400
-        
+
         # Determine upload directory - use same logic as matrix_display_controller
         script_dir = os.path.dirname(os.path.abspath(__file__))
-        if upload_type == 'gif':
+        if upload_type == "gif":
             upload_dir = os.path.join(script_dir, "assets", "gif_list")
         else:
             upload_dir = os.path.join(script_dir, "assets", "photo_list")
-        
+
         print(f"Upload directory: {upload_dir}")
-        
+
         # Create directory if it doesn't exist
         os.makedirs(upload_dir, exist_ok=True)
         print(f"Directory created/exists: {os.path.exists(upload_dir)}")
-        
+
         # Secure filename and save
         filename = secure_filename(file.filename)
         filepath = os.path.join(upload_dir, filename)
         print(f"Saving to: {filepath}")
-        
+
         file.save(filepath)
-        
+
         # Verify file was saved
         if not os.path.exists(filepath):
             print(f"ERROR: File was not saved to {filepath}")
             return jsonify({"success": False, "error": "File save failed"}), 500
-        
+
         print(f"File saved successfully: {filepath}, size: {os.path.getsize(filepath)} bytes")
-        
+
         # Trigger reload of image lists - direct call, see save_config()
         try:
             if display_controller is not None:
                 display_controller._load_image_lists()
         except Exception as reload_err:
             print(f"Warning: Could not reload image lists: {reload_err}")
-        
+
         return jsonify({"success": True, "filename": filename})
     except Exception as e:
         print(f"ERROR in upload_image: {e}")
         import traceback
+
         traceback.print_exc()
         return jsonify({"success": False, "error": str(e)}), 500
 
 
-@app.route('/api/images/list', methods=['GET'])
+@app.route("/api/images/list", methods=["GET"])
 def list_images():
     """List all uploaded images and GIFs"""
     try:
         script_dir = os.path.dirname(os.path.abspath(__file__))
         photo_dir = os.path.join(script_dir, "assets", "photo_list")
         gif_dir = os.path.join(script_dir, "assets", "gif_list")
-        
+
         photos = []
         gifs = []
-        
+
         if os.path.exists(photo_dir):
             for filename in sorted(os.listdir(photo_dir)):
-                if filename.lower().endswith(('.png', '.jpg', '.jpeg')):
+                if filename.lower().endswith((".png", ".jpg", ".jpeg")):
                     photos.append(filename)
-        
+
         if os.path.exists(gif_dir):
             for filename in sorted(os.listdir(gif_dir)):
-                if filename.lower().endswith('.gif'):
+                if filename.lower().endswith(".gif"):
                     gifs.append(filename)
-        
+
         return jsonify({"photos": photos, "gifs": gifs})
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
 
-@app.route('/api/images/delete/<type>/<filename>', methods=['DELETE'])
+@app.route("/api/images/delete/<type>/<filename>", methods=["DELETE"])
 def delete_image(type, filename):
     """Delete an image or GIF file"""
     try:
         script_dir = os.path.dirname(os.path.abspath(__file__))
-        if type == 'gif':
+        if type == "gif":
             file_dir = os.path.join(script_dir, "assets", "gif_list")
         else:
             file_dir = os.path.join(script_dir, "assets", "photo_list")
-        
+
         # Secure filename to prevent directory traversal
         safe_filename = secure_filename(filename)
         filepath = os.path.join(file_dir, safe_filename)
-        
+
         if os.path.exists(filepath):
             os.remove(filepath)
-            
+
             # Trigger reload of image lists - direct call, see save_config()
             if display_controller is not None:
                 display_controller._load_image_lists()
-            
+
             return jsonify({"success": True})
         else:
             return jsonify({"success": False, "error": "File not found"}), 404
@@ -1797,9 +1810,8 @@ def delete_image(type, filename):
         return jsonify({"success": False, "error": str(e)}), 500
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     start_display_controller()
     print("Starting web configuration server on http://localhost:5000")
     print("Access from your Pi's IP address or localhost")
-    app.run(host='0.0.0.0', port=5000, debug=False, load_dotenv=False)
-
+    app.run(host="0.0.0.0", port=5000, debug=False, load_dotenv=False)

@@ -21,8 +21,6 @@ VIEWPORTS = {"desktop": {"viewport": {"width": 1280, "height": 800}}, "mobile": 
 MAX_DIFF_RATIO = 0.01
 
 
-
-
 @pytest.fixture(scope="session")
 def base_url(tmp_path_factory):
     config_file = tmp_path_factory.mktemp("config") / "config.json"

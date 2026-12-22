@@ -14,6 +14,7 @@ LEAGUE_CONFIG = {
 
 class ESPNError(Exception):
     """Custom exception for ESPN-related errors."""
+
     pass
 
 
@@ -36,6 +37,7 @@ def fetch_json(url: str, params: Dict[str, Any] | None = None) -> Dict[str, Any]
 
 
 # ---------- Team matching helpers ----------
+
 
 def _normalize_team_string(s: str) -> str:
     """Uppercase, letters+digits only, no spaces/punctuation."""
@@ -83,6 +85,7 @@ def _team_matches(team_info: Dict[str, Any], user_team_input: str) -> bool:
 
 # ---------- Find latest game for team ----------
 
+
 def find_latest_team_game_event(
     league: str,
     team_query: str,
@@ -106,20 +109,13 @@ def find_latest_team_game_event(
         target_date = today - timedelta(days=days_back)
         date_str = target_date.strftime("%Y%m%d")
 
-        scoreboard_url = (
-            f"https://site.api.espn.com/apis/site/v2/sports/"
-            f"{sport}/{league_code}/scoreboard"
-        )
+        scoreboard_url = f"https://site.api.espn.com/apis/site/v2/sports/{sport}/{league_code}/scoreboard"
         data = fetch_json(scoreboard_url, params={"dates": date_str})
 
         events = data.get("events", [])
         for event in events:
             # Skip future/pregame
-            state = (
-                event.get("status", {})
-                .get("type", {})
-                .get("state", "")
-            )
+            state = event.get("status", {}).get("type", {}).get("state", "")
             if state.lower() == "pre":
                 continue
 
@@ -139,13 +135,11 @@ def find_latest_team_game_event(
                     canonical_abbrev = (team_info.get("abbreviation") or "").upper()
                     return event_id, event, canonical_abbrev
 
-    raise ESPNError(
-        f"No in-progress or completed game found for team '{team_query}' "
-        f"in the last {max_days_back} days."
-    )
+    raise ESPNError(f"No in-progress or completed game found for team '{team_query}' in the last {max_days_back} days.")
 
 
 # ---------- Fetch game summary ----------
+
 
 def fetch_game_summary(league: str, event_id: str) -> Dict[str, Any]:
     """
@@ -155,10 +149,7 @@ def fetch_game_summary(league: str, event_id: str) -> Dict[str, Any]:
     sport = cfg["sport"]
     league_code = cfg["league"]
 
-    summary_url = (
-        f"http://site.api.espn.com/apis/site/v2/sports/"
-        f"{sport}/{league_code}/summary"
-    )
+    summary_url = f"http://site.api.espn.com/apis/site/v2/sports/{sport}/{league_code}/summary"
     data = fetch_json(summary_url, params={"event": event_id})
 
     # Uncomment for debugging:
@@ -168,6 +159,7 @@ def fetch_game_summary(league: str, event_id: str) -> Dict[str, Any]:
 
 
 # ---------- Player + stats helpers ----------
+
 
 def _match_player_name(athlete: Dict[str, Any], player_name: str) -> bool:
     """
@@ -190,10 +182,7 @@ def _match_player_name(athlete: Dict[str, Any], player_name: str) -> bool:
     return False
 
 
-def _match_team_abbrev_in_context(
-    context: Dict[str, Any],
-    team_abbrev: str
-) -> bool:
+def _match_team_abbrev_in_context(context: Dict[str, Any], team_abbrev: str) -> bool:
     """
     Try to verify that the stat object belongs to the requested team by looking
     for a team abbreviation in the nearby JSON fields.
@@ -251,10 +240,9 @@ def _extract_stats_from_node(node: Dict[str, Any]) -> Dict[str, Any]:
 
 # ---------- Boxscore["players"] parser (NFL/NBA/NHL) ----------
 
+
 def _find_player_stats_from_boxscore_players(
-    boxscore: Dict[str, Any],
-    player_name: str,
-    team_abbrev: str
+    boxscore: Dict[str, Any], player_name: str, team_abbrev: str
 ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """
     Generic parser for ESPN sports that use:
@@ -293,12 +281,7 @@ def _find_player_stats_from_boxscore_players(
 
         for stat_group in statistics:
             labels = stat_group.get("labels") or stat_group.get("names") or []
-            stat_group_name = (
-                stat_group.get("name")
-                or stat_group.get("type")
-                or stat_group.get("displayName")
-                or ""
-            )
+            stat_group_name = stat_group.get("name") or stat_group.get("type") or stat_group.get("displayName") or ""
             athletes = stat_group.get("athletes", [])
 
             for entry in athletes:
@@ -321,17 +304,14 @@ def _find_player_stats_from_boxscore_players(
         if athlete_info is not None and combined_stats:
             return athlete_info, combined_stats
 
-    raise ESPNError(
-        f"Could not find boxscore['players'] stats for '{player_name}' on team '{team_abbrev}'."
-    )
+    raise ESPNError(f"Could not find boxscore['players'] stats for '{player_name}' on team '{team_abbrev}'.")
 
 
 # ---------- Generic recursive fallback ----------
 
+
 def _recursive_find_player_stats_generic(
-    summary: Dict[str, Any],
-    player_name: str,
-    team_abbrev: str
+    summary: Dict[str, Any], player_name: str, team_abbrev: str
 ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """
     Old generic recursive search; used as a fallback for weird cases.
@@ -359,9 +339,7 @@ def _recursive_find_player_stats_generic(
     traverse(root)
 
     if not matches:
-        raise ESPNError(
-            f"Could not find stats for '{player_name}' on team '{team_abbrev}'. (generic search)"
-        )
+        raise ESPNError(f"Could not find stats for '{player_name}' on team '{team_abbrev}'. (generic search)")
 
     best_athlete, best_stats = max(matches, key=lambda x: len(x[1]))
     return best_athlete, best_stats
@@ -369,11 +347,9 @@ def _recursive_find_player_stats_generic(
 
 # ---------- Main stat lookup ----------
 
+
 def find_player_stats_in_summary(
-    league: str,
-    summary: Dict[str, Any],
-    player_name: str,
-    team_abbrev: str
+    league: str, summary: Dict[str, Any], player_name: str, team_abbrev: str
 ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """
     Main entry point to get player stats from a game summary.
@@ -404,11 +380,9 @@ def find_player_stats_in_summary(
 
 # ---------- Output formatting ----------
 
+
 def pretty_print_player_stats(
-    league: str,
-    event: Dict[str, Any],
-    athlete: Dict[str, Any],
-    stats: Dict[str, Any]
+    league: str, event: Dict[str, Any], athlete: Dict[str, Any], stats: Dict[str, Any]
 ) -> None:
     """
     Print a human-readable summary of the player’s latest/current game.
@@ -422,11 +396,7 @@ def pretty_print_player_stats(
     except Exception:
         pass
 
-    status = (
-        event.get("status", {})
-        .get("type", {})
-        .get("name", "")
-    )
+    status = event.get("status", {}).get("type", {}).get("name", "")
 
     print("\n==============================")
     print(f"League  : {league.upper()}")
@@ -447,6 +417,7 @@ def pretty_print_player_stats(
 
 # ---------- CLI ----------
 
+
 def main():
     print("=== ESPN Player Last Game Stats ===")
     league = input("Enter league (nfl/nba/nhl): ").strip().lower()
@@ -454,13 +425,9 @@ def main():
     player_name = input("Enter player name (e.g. Luka Doncic): ").strip()
 
     try:
-        event_id, event, canonical_abbrev = find_latest_team_game_event(
-            league,
-            team_input
-        )
+        event_id, event, canonical_abbrev = find_latest_team_game_event(league, team_input)
         print(
-            f"\nFound event {event_id} for team {canonical_abbrev} "
-            f"(matched from '{team_input}'). Fetching summary..."
+            f"\nFound event {event_id} for team {canonical_abbrev} (matched from '{team_input}'). Fetching summary..."
         )
 
         summary = fetch_game_summary(league, event_id)

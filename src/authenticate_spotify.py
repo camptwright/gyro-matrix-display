@@ -5,12 +5,12 @@ import os
 import sys
 
 # Setup basic logging
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 
 # Define paths relative to this file's location (assuming it's in src)
-CONFIG_DIR = os.path.join(os.path.dirname(__file__), '..', 'config')
-SECRETS_PATH = os.path.join(CONFIG_DIR, 'config_secrets.json')
-SPOTIFY_AUTH_CACHE_PATH = os.path.join(CONFIG_DIR, 'spotify_auth.json') # Explicit cache path
+CONFIG_DIR = os.path.join(os.path.dirname(__file__), "..", "config")
+SECRETS_PATH = os.path.join(CONFIG_DIR, "config_secrets.json")
+SPOTIFY_AUTH_CACHE_PATH = os.path.join(CONFIG_DIR, "spotify_auth.json")  # Explicit cache path
 
 # Resolve to absolute paths
 CONFIG_DIR = os.path.abspath(CONFIG_DIR)
@@ -19,6 +19,7 @@ SPOTIFY_AUTH_CACHE_PATH = os.path.abspath(SPOTIFY_AUTH_CACHE_PATH)
 
 SCOPE = "user-read-currently-playing user-read-playback-state"
 
+
 def load_spotify_credentials():
     """Loads Spotify credentials from config_secrets.json."""
     if not os.path.exists(SECRETS_PATH):
@@ -26,7 +27,7 @@ def load_spotify_credentials():
         return None, None, None
 
     try:
-        with open(SECRETS_PATH, 'r') as f:
+        with open(SECRETS_PATH, "r") as f:
             secrets = json.load(f)
             music_secrets = secrets.get("music", {})
             client_id = music_secrets.get("SPOTIFY_CLIENT_ID")
@@ -42,6 +43,7 @@ def load_spotify_credentials():
     except Exception as e:
         logging.error(f"Error loading Spotify credentials: {e}")
         return None, None, None
+
 
 if __name__ == "__main__":
     logging.info("Starting Spotify Authentication Process...")
@@ -59,7 +61,9 @@ if __name__ == "__main__":
             os.makedirs(CONFIG_DIR)
             logging.info(f"Successfully created config directory: {CONFIG_DIR}")
         except OSError as e:
-            logging.error(f"Fatal: Could not create config directory {CONFIG_DIR}: {e}. Please create it manually. Exiting.")
+            logging.error(
+                f"Fatal: Could not create config directory {CONFIG_DIR}: {e}. Please create it manually. Exiting."
+            )
             sys.exit(1)
 
     sp_oauth = SpotifyOAuth(
@@ -67,8 +71,8 @@ if __name__ == "__main__":
         client_secret=client_secret,
         redirect_uri=redirect_uri,
         scope=SCOPE,
-        cache_path=SPOTIFY_AUTH_CACHE_PATH, # Use explicit cache path
-        open_browser=False
+        cache_path=SPOTIFY_AUTH_CACHE_PATH,  # Use explicit cache path
+        open_browser=False,
     )
 
     # Step 1: Get the authorization URL
@@ -91,18 +95,18 @@ if __name__ == "__main__":
     # Step 3: Parse the code from the redirected URL
     try:
         # Spotipy's parse_auth_response_url is not directly part of the public API of SpotifyOAuth
-        # for this specific flow where we manually handle the redirect. 
+        # for this specific flow where we manually handle the redirect.
         # We need to extract the 'code' query parameter.
         # A more robust way would be to use urllib.parse, but for simplicity:
         if "?code=" in redirected_url:
             auth_code = redirected_url.split("?code=")[1].split("&")[0]
-        elif "&code=" in redirected_url: # Should not happen if code is first param
+        elif "&code=" in redirected_url:  # Should not happen if code is first param
             auth_code = redirected_url.split("&code=")[1].split("&")[0]
         else:
             logging.error("Could not find 'code=' in the redirected URL. Please ensure you copied the full URL.")
             logging.error(f"Received URL: {redirected_url}")
             sys.exit(1)
-            
+
     except Exception as e:
         logging.error(f"Error parsing authorization code from redirected URL: {e}")
         logging.error(f"Received URL: {redirected_url}")
@@ -119,10 +123,10 @@ if __name__ == "__main__":
             logging.error("Failed to obtain Spotify token info with the provided code.")
             logging.error("Please ensure the code was correct and not expired.")
             sys.exit(1)
-            
+
     except Exception as e:
         logging.error(f"Error obtaining Spotify access token: {e}")
         logging.error("This can happen if the authorization code is incorrect, expired, or already used.")
         sys.exit(1)
 
-    logging.info("Spotify Authentication Process Finished.") 
+    logging.info("Spotify Authentication Process Finished.")

@@ -44,19 +44,19 @@ class Clock:
             self.config_manager = ConfigManager()
             self.config = self.config_manager.load_config()
         # Use the provided display_manager or create a new one if none provided
-        self.display_manager = display_manager or DisplayManager(self.config.get('display', {}))
+        self.display_manager = display_manager or DisplayManager(self.config.get("display", {}))
         logger.info("Clock initialized with display_manager: %s", id(self.display_manager))
-        self.location = self.config.get('location', {})
-        self.clock_config = self.config.get('clock', {})
+        self.location = self.config.get("location", {})
+        self.clock_config = self.config.get("clock", {})
         # Use configured timezone if available, otherwise try to determine it
         self.timezone = self._get_timezone()
         self.last_time = None
         self.last_date = None
         # Colors for different elements - using super bright colors
         self.COLORS = {
-            'time': (255, 255, 255),    # Pure white for time
-            'ampm': (255, 255, 128),    # Bright warm yellow for AM/PM
-            'date': (255, 128, 64)      # Bright orange for date
+            "time": (255, 255, 255),  # Pure white for time
+            "ampm": (255, 255, 128),  # Bright warm yellow for AM/PM
+            "date": (255, 128, 64),  # Bright orange for date
         }
         # Dedicated sizes for this layout - the display_manager's own
         # regular_font/small_font are both 8px (sized for other screens),
@@ -67,6 +67,7 @@ class Clock:
             # Native 5x7 bitmap font (see pixel_fonts.py); the 4x6 TTF at
             # 8px was resampled and its glyphs smeared on the panel.
             from pixel_fonts import bdf
+
             self.date_font = bdf("5x7") or ImageFont.truetype(_SMALL_FONT_PATH, 8)
         except Exception as e:
             logger.warning(f"Could not load dedicated clock fonts, falling back to display_manager fonts: {e}")
@@ -76,7 +77,7 @@ class Clock:
 
     def _get_timezone(self) -> pytz.timezone:
         """Get timezone from the config file."""
-        config_timezone = self.config.get('timezone', 'UTC')
+        config_timezone = self.config.get("timezone", "UTC")
         try:
             return pytz.timezone(config_timezone)
         except pytz.exceptions.UnknownTimeZoneError:
@@ -93,18 +94,18 @@ class Clock:
         current = datetime.now(self.timezone)
 
         # Format time in 12-hour format with AM/PM
-        time_str = current.strftime('%I:%M')  # Remove leading zero from hour
-        if time_str.startswith('0'):
+        time_str = current.strftime("%I:%M")  # Remove leading zero from hour
+        if time_str.startswith("0"):
             time_str = time_str[1:]
 
         # Get AM/PM
-        ampm = current.strftime('%p')
+        ampm = current.strftime("%p")
 
         # Abbreviated weekday + month + day, e.g. "MON SEP 15" - fixed width
         # regardless of which weekday/month, always fits at 60px (size 6).
         # No ordinal suffix: "15th" is one more thing that can't overflow if
         # it's simply not there, and a bare day number reads fine at this size.
-        date_str = current.strftime('%a %b %-d').upper()
+        date_str = current.strftime("%a %b %-d").upper()
 
         return time_str, ampm, date_str
 
@@ -141,7 +142,12 @@ class Clock:
             ampm_width = self.ampm_font.getlength(ampm)
             ampm_x = display_width - ampm_width - 1
             self.display_manager.matrix.draw_text(
-                ampm, x=int(ampm_x), y=0, color=self.COLORS['ampm'], font=self.ampm_font, center=False,
+                ampm,
+                x=int(ampm_x),
+                y=0,
+                color=self.COLORS["ampm"],
+                font=self.ampm_font,
+                center=False,
             )
 
             # Row 2 (y=9-20): big centered time. Worst case ("12:47",
@@ -150,14 +156,24 @@ class Clock:
             time_width = self.time_font.getlength(time_str)
             time_x = (display_width - time_width) // 2
             self.display_manager.matrix.draw_text(
-                time_str, x=int(time_x), y=9, color=self.COLORS['time'], font=self.time_font, center=False,
+                time_str,
+                x=int(time_x),
+                y=9,
+                color=self.COLORS["time"],
+                font=self.time_font,
+                center=False,
             )
 
             # Row 3 (y=21-30): combined weekday + month + day, one line.
             date_width = self.date_font.getlength(date_str)
             date_x = (display_width - date_width) // 2
             self.display_manager.matrix.draw_text(
-                date_str, x=int(date_x), y=21, color=self.COLORS['date'], font=self.date_font, center=False,
+                date_str,
+                x=int(date_x),
+                y=21,
+                color=self.COLORS["date"],
+                font=self.date_font,
+                center=False,
             )
 
             # Update the display after drawing everything
@@ -167,12 +183,13 @@ class Clock:
             self.last_time = time_str
             self.last_date = date_str
 
+
 if __name__ == "__main__":
     clock = Clock()
     try:
         while True:
             clock.display_time()
-            time.sleep(clock.clock_config.get('update_interval', 1))
+            time.sleep(clock.clock_config.get("update_interval", 1))
     except KeyboardInterrupt:
         print("\nClock stopped by user")
     finally:

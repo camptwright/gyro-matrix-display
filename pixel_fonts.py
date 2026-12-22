@@ -57,8 +57,8 @@ def fonts():
     back to Pillow's default so the display never crashes on a font."""
     default = ImageFont.load_default()
     return {
-        "large": press_start(8) or default,   # 8px tall, 8px advance
-        "medium": bdf("6x9") or default,      # 9px tall, 6px advance
-        "small": bdf("5x7") or default,       # 7px tall, 6px advance
-        "tiny": bdf("4x6") or default,        # 6px tall, 4px advance
+        "large": press_start(8) or default,  # 8px tall, 8px advance
+        "medium": bdf("6x9") or default,  # 9px tall, 6px advance
+        "small": bdf("5x7") or default,  # 7px tall, 6px advance
+        "tiny": bdf("4x6") or default,  # 6px tall, 4px advance
     }

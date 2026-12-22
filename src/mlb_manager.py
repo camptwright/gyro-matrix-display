@@ -20,7 +20,9 @@ except ImportError:
         pass
 
 
-ESPN_MLB_SCOREBOARD_URL = "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard"  # Changed URL for NCAA FB
+ESPN_MLB_SCOREBOARD_URL = (
+    "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard"  # Changed URL for NCAA FB
+)
 
 
 class BaseMLBManager(Baseball):
@@ -51,9 +53,7 @@ class BaseMLBManager(Baseball):
         """
         now = datetime.now(pytz.utc)
         start_of_last_month = now.replace(day=1, month=now.month - 1)
-        last_day_of_next_month = now.replace(day=1, month=now.month + 2) - timedelta(
-            days=1
-        )
+        last_day_of_next_month = now.replace(day=1, month=now.month + 2) - timedelta(days=1)
         start_of_last_month_str = start_of_last_month.strftime("%Y%m%d")
         last_day_of_next_month_str = last_day_of_next_month.strftime("%Y%m%d")
         datestring = f"{start_of_last_month_str}-{last_day_of_next_month_str}"
@@ -68,23 +68,17 @@ class BaseMLBManager(Baseball):
                     return cached_data
                 elif isinstance(cached_data, list):
                     # Handle old cache format (list of events)
-                    self.logger.info(
-                        f"Using cached schedule for {datestring} (legacy format)"
-                    )
+                    self.logger.info(f"Using cached schedule for {datestring} (legacy format)")
                     return {"events": cached_data}
                 else:
-                    self.logger.warning(
-                        f"Invalid cached data format for {datestring}: {type(cached_data)}"
-                    )
+                    self.logger.warning(f"Invalid cached data format for {datestring}: {type(cached_data)}")
                     # Clear invalid cache
                     self.cache_manager.clear_cache(cache_key)
 
         self.logger.info(f"Fetching full {datestring} season schedule from ESPN API...")
 
         # Start background fetch
-        self.logger.info(
-            f"Starting background fetch for {datestring} season schedule..."
-        )
+        self.logger.info(f"Starting background fetch for {datestring} season schedule...")
 
         def fetch_callback(result):
             """Callback when background fetch completes."""
@@ -93,9 +87,7 @@ class BaseMLBManager(Baseball):
                     f"Background fetch completed for {datestring}: {len(result.data.get('events'))} events"
                 )
             else:
-                self.logger.error(
-                    f"Background fetch failed for {datestring}: {result.error}"
-                )
+                self.logger.error(f"Background fetch failed for {datestring}: {result.error}")
 
             # Clean up request tracking
             if datestring in self.background_fetch_requests:
@@ -141,9 +133,7 @@ class BaseMLBManager(Baseball):
 class MLBLiveManager(BaseMLBManager, BaseballLive):
     """Manager for displaying live MLB games."""
 
-    def __init__(
-        self, config: Dict[str, Any], display_manager, cache_manager: CacheManager
-    ):
+    def __init__(self, config: Dict[str, Any], display_manager, cache_manager: CacheManager):
         super().__init__(config, display_manager, cache_manager)
         self.logger.info("Initialized MLB Live Manager")
 
@@ -165,7 +155,9 @@ class MLBLiveManager(BaseMLBManager, BaseballLive):
                 "home_logo_path": Path(self.logo_dir, "TB.png"),
                 "away_logo_path": Path(self.logo_dir, "TEX.png"),
                 "start_time": datetime.now(timezone.utc).isoformat(),
-                "is_live": True, "is_final": False, "is_upcoming": False,
+                "is_live": True,
+                "is_final": False,
+                "is_upcoming": False,
             }
             self.live_games = [self.current_game]
             self.logger.info("Initialized MLBLiveManager with test game: TB vs TEX")
@@ -187,6 +179,7 @@ class MLBRecentManager(BaseMLBManager, BaseballRecent):
         self.logger.info(
             f"Initialized MLBRecentManager with {len(self.favorite_teams)} favorite teams"
         )  # Changed log prefix
+
 
 class MLBUpcomingManager(BaseMLBManager, SportsUpcoming):
     """Manager for displaying upcoming MLB games."""

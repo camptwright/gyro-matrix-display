@@ -68,7 +68,7 @@ class BaseNCAAWHockeyManager(Hockey):  # Renamed class
         season_year = now.year
         if now.month < 8:
             season_year = now.year - 1
-        datestring = f"{season_year}0901-{season_year+1}0501"
+        datestring = f"{season_year}0901-{season_year + 1}0501"
         cache_key = f"ncaa_womens_hockey_schedule_{season_year}"
 
         if use_cache:
@@ -80,25 +80,17 @@ class BaseNCAAWHockeyManager(Hockey):  # Renamed class
                     return cached_data
                 elif isinstance(cached_data, list):
                     # Handle old cache format (list of events)
-                    self.logger.info(
-                        f"Using cached schedule for {season_year} (legacy format)"
-                    )
+                    self.logger.info(f"Using cached schedule for {season_year} (legacy format)")
                     return {"events": cached_data}
                 else:
-                    self.logger.warning(
-                        f"Invalid cached data format for {season_year}: {type(cached_data)}"
-                    )
+                    self.logger.warning(f"Invalid cached data format for {season_year}: {type(cached_data)}")
                     # Clear invalid cache
                     self.cache_manager.clear_cache(cache_key)
 
-        self.logger.info(
-            f"Fetching full {season_year} season schedule from ESPN API..."
-        )
+        self.logger.info(f"Fetching full {season_year} season schedule from ESPN API...")
 
         # Start background fetch
-        self.logger.info(
-            f"Starting background fetch for {season_year} season schedule..."
-        )
+        self.logger.info(f"Starting background fetch for {season_year} season schedule...")
 
         def fetch_callback(result):
             """Callback when background fetch completes."""
@@ -107,9 +99,7 @@ class BaseNCAAWHockeyManager(Hockey):  # Renamed class
                     f"Background fetch completed for {season_year}: {len(result.data.get('events'))} events"
                 )
             else:
-                self.logger.error(
-                    f"Background fetch failed for {season_year}: {result.error}"
-                )
+                self.logger.error(f"Background fetch failed for {season_year}: {result.error}")
 
             # Clean up request tracking
             if season_year in self.background_fetch_requests:
@@ -186,9 +176,7 @@ class NCAAWHockeyLiveManager(BaseNCAAWHockeyManager, HockeyLive):  # Renamed cla
                 "is_upcoming": False,
             }
             self.live_games = [self.current_game]
-            self.logger.info(
-                "Initialized NCAAWHockeyLiveManager with test game: RIT vs CLAR "
-            )
+            self.logger.info("Initialized NCAAWHockeyLiveManager with test game: RIT vs CLAR ")
         else:
             self.logger.info("Initialized NCAAWHockeyLiveManager in live mode")
 
@@ -203,12 +191,8 @@ class NCAAWHockeyRecentManager(BaseNCAAWHockeyManager, SportsRecent):
         cache_manager: CacheManager,
     ):
         super().__init__(config, display_manager, cache_manager)
-        self.logger = logging.getLogger(
-            "NCAAWHockeyRecentManager"
-        )  # Changed logger name
-        self.logger.info(
-            f"Initialized NCAAWHockeyRecentManager with {len(self.favorite_teams)} favorite teams"
-        )
+        self.logger = logging.getLogger("NCAAWHockeyRecentManager")  # Changed logger name
+        self.logger.info(f"Initialized NCAAWHockeyRecentManager with {len(self.favorite_teams)} favorite teams")
 
 
 class NCAAWHockeyUpcomingManager(BaseNCAAWHockeyManager, SportsUpcoming):
@@ -221,9 +205,5 @@ class NCAAWHockeyUpcomingManager(BaseNCAAWHockeyManager, SportsUpcoming):
         cache_manager: CacheManager,
     ):
         super().__init__(config, display_manager, cache_manager)
-        self.logger = logging.getLogger(
-            "NCAAWHockeyUpcomingManager"
-        )  # Changed logger name
-        self.logger.info(
-            f"Initialized NCAAWHockeyUpcomingManager with {len(self.favorite_teams)} favorite teams"
-        )
+        self.logger = logging.getLogger("NCAAWHockeyUpcomingManager")  # Changed logger name
+        self.logger.info(f"Initialized NCAAWHockeyUpcomingManager with {len(self.favorite_teams)} favorite teams")

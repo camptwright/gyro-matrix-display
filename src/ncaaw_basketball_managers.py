@@ -20,7 +20,9 @@ except ImportError:
 
 
 # Constants
-ESPN_NCAAWB_SCOREBOARD_URL = "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/scoreboard"
+ESPN_NCAAWB_SCOREBOARD_URL = (
+    "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/scoreboard"
+)
 
 
 class BaseNCAAWBasketballManager(Basketball):
@@ -64,9 +66,7 @@ class BaseNCAAWBasketballManager(Basketball):
         )
         self.league = "womens-college-basketball"
 
-    def _fetch_ncaaw_basketball_api_data(
-        self, use_cache: bool = True
-    ) -> Optional[Dict]:
+    def _fetch_ncaaw_basketball_api_data(self, use_cache: bool = True) -> Optional[Dict]:
         """
         Fetches the full season schedule for NCAA Womens Basketball using background threading.
         Returns cached data immediately if available, otherwise starts background fetch.
@@ -85,21 +85,15 @@ class BaseNCAAWBasketballManager(Basketball):
                     return cached_data
                 elif isinstance(cached_data, list):
                     # Handle old cache format (list of events)
-                    self.logger.info(
-                        f"Using cached schedule for {season_year} (legacy format)"
-                    )
+                    self.logger.info(f"Using cached schedule for {season_year} (legacy format)")
                     return {"events": cached_data}
                 else:
-                    self.logger.warning(
-                        f"Invalid cached data format for {season_year}: {type(cached_data)}"
-                    )
+                    self.logger.warning(f"Invalid cached data format for {season_year}: {type(cached_data)}")
                     # Clear invalid cache
                     self.cache_manager.clear_cache(cache_key)
 
         # Start background fetch
-        self.logger.info(
-            f"Starting background fetch for {season_year} season schedule..."
-        )
+        self.logger.info(f"Starting background fetch for {season_year} season schedule...")
 
         def fetch_callback(result):
             """Callback when background fetch completes."""
@@ -108,9 +102,7 @@ class BaseNCAAWBasketballManager(Basketball):
                     f"Background fetch completed for {season_year}: {len(result.data.get('events'))} events"
                 )
             else:
-                self.logger.error(
-                    f"Background fetch failed for {season_year}: {result.error}"
-                )
+                self.logger.error(f"Background fetch failed for {season_year}: {result.error}")
 
             # Clean up request tracking
             if season_year in self.background_fetch_requests:
@@ -166,9 +158,7 @@ class NCAAWBasketballLiveManager(BaseNCAAWBasketballManager, BasketballLive):
         cache_manager: CacheManager,
     ):
         super().__init__(config, display_manager, cache_manager)
-        self.logger = logging.getLogger(
-            "NCAAWBasketballLiveManager"
-        )  # Changed logger name
+        self.logger = logging.getLogger("NCAAWBasketballLiveManager")  # Changed logger name
 
         if self.test_mode:
             # More detailed test game for NCAA WB
@@ -191,9 +181,7 @@ class NCAAWBasketballLiveManager(BaseNCAAWBasketballManager, BasketballLive):
                 "is_halftime": False,
             }
             self.live_games = [self.current_game]
-            self.logger.info(
-                "Initialized NCAAWBasketballLiveManager with test game: GT vs AUB"
-            )
+            self.logger.info("Initialized NCAAWBasketballLiveManager with test game: GT vs AUB")
         else:
             self.logger.info(" Initialized NCAAWBasketballLiveManager in live mode")
 
@@ -208,12 +196,8 @@ class NCAAWBasketballRecentManager(BaseNCAAWBasketballManager, SportsRecent):
         cache_manager: CacheManager,
     ):
         super().__init__(config, display_manager, cache_manager)
-        self.logger = logging.getLogger(
-            "NCAAWBasketballRecentManager"
-        )  # Changed logger name
-        self.logger.info(
-            f"Initialized NCAAWBasketballRecentManager with {len(self.favorite_teams)} favorite teams"
-        )
+        self.logger = logging.getLogger("NCAAWBasketballRecentManager")  # Changed logger name
+        self.logger.info(f"Initialized NCAAWBasketballRecentManager with {len(self.favorite_teams)} favorite teams")
 
 
 class NCAAWBasketballUpcomingManager(BaseNCAAWBasketballManager, SportsUpcoming):
@@ -226,9 +210,5 @@ class NCAAWBasketballUpcomingManager(BaseNCAAWBasketballManager, SportsUpcoming)
         cache_manager: CacheManager,
     ):
         super().__init__(config, display_manager, cache_manager)
-        self.logger = logging.getLogger(
-            "NCAAWBasketballUpcomingManager"
-        )  # Changed logger name
-        self.logger.info(
-            f"Initialized NCAAWBasketballUpcomingManager with {len(self.favorite_teams)} favorite teams"
-        )
+        self.logger = logging.getLogger("NCAAWBasketballUpcomingManager")  # Changed logger name
+        self.logger.info(f"Initialized NCAAWBasketballUpcomingManager with {len(self.favorite_teams)} favorite teams")

@@ -21,9 +21,7 @@ except ImportError:
 
 
 # Constants
-ESPN_WNBA_SCOREBOARD_URL = (
-    "https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/scoreboard"
-)
+ESPN_WNBA_SCOREBOARD_URL = "https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/scoreboard"
 
 
 class BaseWNBAManager(Basketball):
@@ -76,7 +74,7 @@ class BaseWNBAManager(Basketball):
         season_year = now.year
         if now.month < 2:
             season_year = now.year - 1
-        datestring = f"{season_year}0401-{season_year+1}1101"
+        datestring = f"{season_year}0401-{season_year + 1}1101"
         cache_key = f"{self.sport_key}_schedule_{season_year}"
 
         # Check cache first
@@ -89,21 +87,15 @@ class BaseWNBAManager(Basketball):
                     return cached_data
                 elif isinstance(cached_data, list):
                     # Handle old cache format (list of events)
-                    self.logger.info(
-                        f"Using cached schedule for {season_year} (legacy format)"
-                    )
+                    self.logger.info(f"Using cached schedule for {season_year} (legacy format)")
                     return {"events": cached_data}
                 else:
-                    self.logger.warning(
-                        f"Invalid cached data format for {season_year}: {type(cached_data)}"
-                    )
+                    self.logger.warning(f"Invalid cached data format for {season_year}: {type(cached_data)}")
                     # Clear invalid cache
                     self.cache_manager.clear_cache(cache_key)
 
         # Start background fetch
-        self.logger.info(
-            f"Starting background fetch for {season_year} season schedule..."
-        )
+        self.logger.info(f"Starting background fetch for {season_year} season schedule...")
 
         def fetch_callback(result):
             """Callback when background fetch completes."""
@@ -112,9 +104,7 @@ class BaseWNBAManager(Basketball):
                     f"Background fetch completed for {season_year}: {len(result.data.get('events'))} events"
                 )
             else:
-                self.logger.error(
-                    f"Background fetch failed for {season_year}: {result.error}"
-                )
+                self.logger.error(f"Background fetch failed for {season_year}: {result.error}")
 
             # Clean up request tracking
             if season_year in self.background_fetch_requests:
@@ -209,9 +199,7 @@ class WNBARecentManager(BaseWNBAManager, SportsRecent):
     ):
         super().__init__(config, display_manager, cache_manager)
         self.logger = logging.getLogger("WNBARecentManager")  # Changed logger name
-        self.logger.info(
-            f"Initialized WNBARecentManager with {len(self.favorite_teams)} favorite teams"
-        )
+        self.logger.info(f"Initialized WNBARecentManager with {len(self.favorite_teams)} favorite teams")
 
 
 class WNBAUpcomingManager(BaseWNBAManager, SportsUpcoming):
@@ -225,9 +213,7 @@ class WNBAUpcomingManager(BaseWNBAManager, SportsUpcoming):
     ):
         super().__init__(config, display_manager, cache_manager)
         self.logger = logging.getLogger("WNBAUpcomingManager")  # Changed logger name
-        self.logger.info(
-            f"Initialized WNBAUpcomingManager with {len(self.favorite_teams)} favorite teams"
-        )
+        self.logger.info(f"Initialized WNBAUpcomingManager with {len(self.favorite_teams)} favorite teams")
 
         """Display upcoming games."""
         if not self.upcoming_games:
@@ -237,14 +223,9 @@ class WNBAUpcomingManager(BaseWNBAManager, SportsUpcoming):
             current_time = time.time()
 
             # Check if it's time to switch games
-            if (
-                len(self.upcoming_games) > 1
-                and current_time - self.last_game_switch >= self.game_display_duration
-            ):
+            if len(self.upcoming_games) > 1 and current_time - self.last_game_switch >= self.game_display_duration:
                 # Move to next game
-                self.current_game_index = (self.current_game_index + 1) % len(
-                    self.upcoming_games
-                )
+                self.current_game_index = (self.current_game_index + 1) % len(self.upcoming_games)
                 self.current_game = self.upcoming_games[self.current_game_index]
                 self.last_game_switch = current_time
                 force_clear = True
@@ -253,14 +234,10 @@ class WNBAUpcomingManager(BaseWNBAManager, SportsUpcoming):
                 if self.current_game:
                     away_abbr = self.current_game.get("away_abbr", "UNK")
                     home_abbr = self.current_game.get("home_abbr", "UNK")
-                    self.logger.info(
-                        f"[NBA Upcoming] Showing {away_abbr} vs {home_abbr}"
-                    )
+                    self.logger.info(f"[NBA Upcoming] Showing {away_abbr} vs {home_abbr}")
 
             # Draw the scorebug layout
             self._draw_scorebug_layout(self.current_game, force_clear)
 
         except Exception as e:
-            self.logger.error(
-                f"[NBA] Error displaying upcoming game: {e}", exc_info=True
-            )
+            self.logger.error(f"[NBA] Error displaying upcoming game: {e}", exc_info=True)
