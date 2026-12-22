@@ -3,6 +3,7 @@
 Update screenshots after an intended UI change: task e2e -- --update-screenshots
 """
 
+import io
 import shutil
 import threading
 from pathlib import Path
@@ -19,6 +20,16 @@ SHOTS = Path(__file__).resolve().parent / "__screenshots__"
 PAGES = {"home": "/", "remote": "/remote"}
 VIEWPORTS = {"desktop": {"viewport": {"width": 1280, "height": 800}}, "mobile": "Pixel 7"}
 MAX_DIFF_RATIO = 0.01
+
+
+def _blank_frame() -> bytes:
+    # A dark 64x32 panel at the server's 8x scale, so the preview has the same size every run
+    buf = io.BytesIO()
+    Image.new("RGB", (512, 256)).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+BLANK_FRAME = _blank_frame()
 
 
 @pytest.fixture(scope="session")
@@ -58,7 +69,12 @@ def test_page(playwright, browser, base_url, page_name, viewport, request):
     page = context.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
+    # No panel in tests, so /api/preview.png is a 503; the page re-polls it ~3x/second and the
+    # screenshot caught it loading or broken at random. Serve a fixed frame instead.
+    page.route("**/api/preview.png*", lambda route: route.fulfill(content_type="image/png", body=BLANK_FRAME))
     page.goto(base_url + PAGES[page_name])  # not "networkidle": the dashboard polls the server
+    if page_name == "home":
+        page.wait_for_function("document.getElementById('livePreview').naturalWidth > 0")
 
     results = Axe().run(page, options={"runOnly": ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]})
     serious = [
