@@ -1,0 +1,7 @@
+# Browser tests (e2e/), run in mcr.microsoft.com/playwright/python:v1.66.1-noble (see Taskfile.yml)
+playwright==1.66.1
+pytest-playwright==0.10.0
+axe-playwright-python==0.1.10
+pytest>=8.3
+Flask
+Pillow>=10.4.0,<12.0.0

@@ -1,5 +1,8 @@
-# Tasks (https://taskfile.dev). `task check` runs on git push; CI runs `task ci`.
+# Tasks (https://taskfile.dev). `task check` runs on git push; CI runs `task ci` and `task e2e:ci`.
 version: '3'
+
+vars:
+  PW_IMAGE: mcr.microsoft.com/playwright/python:v1.66.1-noble
 
 tasks:
   default:
@@ -48,6 +51,16 @@ tasks:
   test:ci:
     desc: pytest and the coverage floor; raise the floor as tests grow, never lower it
     cmds: [.venv/bin/pytest -q --cov --cov-fail-under=6]
+
+  e2e:
+    desc: 'Web UI in a browser: axe + screenshots, in the CI browser image (needs Docker). Update screenshots: task e2e -- --update-screenshots'
+    cmds:
+      - docker run --rm --ipc=host -v "$PWD:/work" -w /work {{.PW_IMAGE}} sh -c "pip install -q --root-user-action=ignore -r requirements-e2e.txt && python -m pytest -q -p no:cacheprovider e2e {{.CLI_ARGS}}; s=\$?; chown -R $(id -u):$(id -g) e2e; exit \$s"
+
+  e2e:ci:
+    cmds:
+      - pip install -q --root-user-action=ignore -r requirements-e2e.txt
+      - python -m pytest -q -p no:cacheprovider e2e
 
   audit:
     desc: Known-vulnerable dependencies, secrets, workflows, Dockerfiles, compose files

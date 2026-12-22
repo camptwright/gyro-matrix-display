@@ -72,3 +72,6 @@ assets/fonts/.pil-cache/
 .venv/
 .coverage
 htmlcov/
+
+# Browser test output
+e2e/__screenshots__/*.actual.png
