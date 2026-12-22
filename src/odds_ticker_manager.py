@@ -598,7 +598,11 @@ class OddsTickerManager:
                                         
                                         result_queue = queue.Queue()
                                         
-                                        def fetch_odds():
+                                        # Bind this game's values now: a fetch that outlives its 3 s wait
+                                        # must not read the next game's ids or answer into its queue
+                                        def fetch_odds(sport=sport, league=league, game_id=game_id,
+                                                       update_interval_seconds=update_interval_seconds,
+                                                       result_queue=result_queue):
                                             try:
                                                 odds_result = self.odds_manager.get_odds(
                                                     sport=sport,
