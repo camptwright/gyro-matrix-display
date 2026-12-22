@@ -1,0 +1,5 @@
+# Development and CI tools (install with requirements.txt)
+pytest>=8.3
+pytest-cov>=6.0
+basedpyright>=1.31
+ruff==0.17.8  # pinned: new Ruff releases add rules, which would fail unrelated commits

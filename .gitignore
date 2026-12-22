@@ -67,3 +67,8 @@ token.pickle
 *.service.bak
 
 assets/fonts/.pil-cache/
+
+# Tooling
+.venv/
+.coverage
+htmlcov/

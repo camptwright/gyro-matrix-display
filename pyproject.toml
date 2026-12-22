@@ -1,0 +1,25 @@
+# Tool settings only: the app runs from a checkout on the Pi (see README), it isn't a package.
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+# Bug-finding rules (pyflakes, syntax errors, bugbear). Style rules would mean rewriting most of
+# this never-linted codebase; add them module by module as it gets touched.
+select = ["E9", "F", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]  # the app modules live at the repo root
+
+[tool.coverage.run]
+source = ["."]
+omit = ["tests/*", ".venv/*", "test_matrix_service.py"]
+
+[tool.basedpyright]
+typeCheckingMode = "standard"
+pythonVersion = "3.11"  # Raspberry Pi OS Bookworm's Python
+exclude = [".venv", "tests", "**/__pycache__"]
+venvPath = "."
+venv = ".venv"
