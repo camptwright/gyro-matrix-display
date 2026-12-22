@@ -1,7 +1,6 @@
 import time
 import logging
 import requests
-import json
 from typing import Dict, Any, List, Optional
 from datetime import datetime, timedelta, timezone
 import os
@@ -443,7 +442,6 @@ class OddsTickerManager:
 
     def _fetch_league_games(self, league_config: Dict[str, Any], now: datetime) -> List[Dict[str, Any]]:
         """Fetch upcoming games for a specific league using day-by-day approach."""
-        games = []
         yesterday = now - timedelta(days=1)
         future_window = now + timedelta(days=self.future_fetch_days)
         num_days = (future_window - yesterday).days + 1
@@ -798,7 +796,7 @@ class OddsTickerManager:
             
             # Determine sport for sport-specific formatting
             sport = None
-            for league_key, config in self.league_configs.items():
+            for _league_key, config in self.league_configs.items():
                 if config.get('logo_dir') == game.get('logo_dir'):
                     sport = config.get('sport')
                     break
@@ -1126,7 +1124,7 @@ class OddsTickerManager:
         if is_live and live_info:
             # Show live game information instead of date/time
             sport = None
-            for league_key, config in self.league_configs.items():
+            for _league_key, config in self.league_configs.items():
                 if config.get('logo_dir') == game.get('logo_dir'):
                     sport = config.get('sport')
                     break
@@ -1288,7 +1286,7 @@ class OddsTickerManager:
         # For live games, show live status instead of odds
         if is_live and live_info:
             sport = None
-            for league_key, config in self.league_configs.items():
+            for _league_key, config in self.league_configs.items():
                 if config.get('logo_dir') == game.get('logo_dir'):
                     sport = config.get('sport')
                     break
@@ -1353,7 +1351,7 @@ class OddsTickerManager:
         is_baseball_live = False
         if is_live and live_info and hasattr(self, '_bases_data'):
             sport = None
-            for league_key, config in self.league_configs.items():
+            for _league_key, config in self.league_configs.items():
                 if config.get('logo_dir') == game.get('logo_dir'):
                     sport = config.get('sport')
                     break
@@ -1445,7 +1443,6 @@ class OddsTickerManager:
             bases_y = (height // 2) + 2  # Move down 2 pixels from center
             
             # Ensure the bases don't go off the edge of the image
-            base_diamond_size = 8  # Total size of the diamond
             base_cluster_width = 24  # Width of the base cluster (8 + 8 + 8) with tighter spacing
             if bases_x - (base_cluster_width // 2) >= 0 and bases_x + (base_cluster_width // 2) <= image.width:
                 # Draw the base indicators
@@ -1535,7 +1532,7 @@ class OddsTickerManager:
         total_width = display_width + content_width + display_width  # Add display width at both start and end
         height = self.display_manager.matrix.height
 
-        logger.debug(f"Image creation details:")
+        logger.debug("Image creation details:")
         logger.debug(f"  Display width: {display_width}px")
         logger.debug(f"  Content width: {content_width}px")
         logger.debug(f"  Total image width: {total_width}px")
@@ -1557,7 +1554,7 @@ class OddsTickerManager:
             
         # Calculate total scroll width for dynamic duration (only the content width, not including display width)
         self.total_scroll_width = content_width
-        logger.debug(f"Odds ticker image creation:")
+        logger.debug("Odds ticker image creation:")
         logger.debug(f"  Display width: {display_width}px (added at start and end)")
         logger.debug(f"  Content width: {content_width}px")
         logger.debug(f"  Total image width: {total_width}px")
@@ -1651,7 +1648,7 @@ class OddsTickerManager:
                 self.dynamic_duration = max(45, int(self.total_scroll_width / 20))
                 logger.debug(f"Adjusted duration for content: {self.dynamic_duration}s (content width: {self.total_scroll_width}px)")
                 
-            logger.info(f"Odds ticker dynamic duration calculation:")
+            logger.info("Odds ticker dynamic duration calculation:")
             logger.info(f"  Display width: {display_width}px")
             logger.info(f"  Content width: {self.total_scroll_width}px")
             logger.info(f"  Total scroll distance: {total_scroll_distance}px")
@@ -1662,7 +1659,7 @@ class OddsTickerManager:
             logger.info(f"  Buffer time: {buffer_time:.2f}s ({self.duration_buffer*100}%)")
             logger.info(f"  Looping enabled: {self.loop}")
             if self.loop:
-                logger.info(f"  Fixed buffer added: 5s")
+                logger.info("  Fixed buffer added: 5s")
             logger.info(f"  Calculated duration: {calculated_duration}s")
             logger.info(f"Final calculated duration: {self.dynamic_duration}s")
             
@@ -1919,10 +1916,10 @@ class OddsTickerManager:
                     # Only log this warning once per display session to avoid spam
                     if not self._insufficient_time_warning_logged:
                         logger.warning(f"Not enough time to complete content display - remaining: {remaining_time:.1f}s, needed: {time_to_complete:.1f}s")
-                        logger.debug(f"Resetting scroll position for clean transition")
+                        logger.debug("Resetting scroll position for clean transition")
                         self._insufficient_time_warning_logged = True
                     else:
-                        logger.debug(f"Resetting scroll position for clean transition (insufficient time warning already logged)")
+                        logger.debug("Resetting scroll position for clean transition (insufficient time warning already logged)")
                     self.scroll_position = 0
             
             # Create the visible part of the image by pasting from the ticker_image

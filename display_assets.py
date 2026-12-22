@@ -7,7 +7,7 @@ import os
 import logging
 import requests
 from PIL import Image
-from typing import Optional, Dict
+from typing import Optional
 from io import BytesIO
 
 logger = logging.getLogger(__name__)
@@ -343,8 +343,6 @@ class AssetLoader:
     def get_weather_icon(self, condition: str, is_day: bool = True) -> Optional[Image.Image]:
         """Get weather condition icon with time-based variants"""
         try:
-            from datetime import datetime
-            import pytz
             
             # Determine if it's day or night (default to is_day parameter, but can be overridden)
             condition_lower = condition.lower()

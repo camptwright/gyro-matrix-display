@@ -1,16 +1,11 @@
 import os
-import json
 import logging
-from datetime import datetime, timedelta
-from google.oauth2.credentials import Credentials
+from datetime import datetime
 from google_auth_oauthlib.flow import InstalledAppFlow
 from google.auth.transport.requests import Request
 from googleapiclient.discovery import build
 import pickle
-from PIL import Image, ImageDraw, ImageFont
-import numpy as np
 import pytz
-from src.config_manager import ConfigManager
 import time
 
 # Configure logger for this module
@@ -33,7 +28,7 @@ class CalendarManager:
         self.service = None
         
         # Log font information during initialization
-        logger.info(f"Display Manager fonts:")
+        logger.info("Display Manager fonts:")
         logger.info(f"  Small font: {self.display_manager.small_font}")
         logger.info(f"  Calendar font: {self.display_manager.calendar_font}")
         logger.info(f"  Font types - Small: {type(self.display_manager.small_font)}, Calendar: {type(self.display_manager.calendar_font)}")

@@ -1,11 +1,9 @@
 import logging
-import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional
 
 import pytz
-from PIL import Image, ImageDraw
 
 # Import baseball and standard sports classes
 from src.base_classes.baseball import Baseball, BaseballLive

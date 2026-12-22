@@ -11,10 +11,7 @@ in-mode navigation) that used to come from a BLE gyroscope remote.
 from flask import Flask, render_template_string, request, jsonify, send_from_directory, Response
 import json
 import os
-import sys
 import threading
-import time
-from pathlib import Path
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)

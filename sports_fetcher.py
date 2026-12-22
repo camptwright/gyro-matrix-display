@@ -5,7 +5,7 @@ Fetches scores from ESPN API or similar free APIs
 
 import requests
 import logging
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List
 from datetime import datetime, timedelta
 
 logger = logging.getLogger(__name__)
@@ -450,7 +450,7 @@ def fetch_ncaaf_games_with_week_iteration(team_abbr: str, max_weeks_back: int = 
             
             # Apply week_offset (0 = current week, -1 = previous week, etc.)
             week_start = current_week_start + timedelta(days=week_offset * 7)
-            week_end = week_start + timedelta(days=6)
+            week_start + timedelta(days=6)
             
             # Fetch games for this week using date range
             week_games = []

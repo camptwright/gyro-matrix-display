@@ -5,10 +5,8 @@ from datetime import datetime
 import pytz
 from typing import Any, Dict, Optional
 import logging
-import stat
 import threading
 import tempfile
-from pathlib import Path
 
 class DateTimeEncoder(json.JSONEncoder):
     def default(self, obj):

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import requests
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Tuple
@@ -312,7 +311,7 @@ def _find_player_stats_from_boxscore_players(
                     athlete_info = athlete
 
                 values = entry.get("stats") or []
-                for label, value in zip(labels, values):
+                for label, value in zip(labels, values, strict=False):
                     key = str(label)
                     if key in combined_stats and stat_group_name:
                         # Avoid clashes by prefixing with group name

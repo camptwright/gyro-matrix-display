@@ -3,7 +3,6 @@ import time
 from datetime import datetime
 from typing import Dict, Any, List
 from PIL import Image, ImageDraw
-import freetype
 from .weather_icons import WeatherIcons
 from .cache_manager import CacheManager
 
@@ -484,7 +483,7 @@ class WeatherManager:
                 bottom_text_y = self.display_manager.matrix.height - 8 # Starting Y for bottom text
                 available_height_for_icon = bottom_text_y - top_text_height
                 # Ensure calculated y is not negative if space is very tight
-                calculated_y = top_text_height + (available_height_for_icon - icon_size) // 2
+                top_text_height + (available_height_for_icon - icon_size) // 2
                 icon_y = (self.display_manager.matrix.height // 2) - 16
                 icon_x = center_x - icon_size // 2
                 WeatherIcons.draw_weather_icon(image, forecast['icon'], icon_x, icon_y, icon_size)
@@ -533,7 +532,7 @@ class WeatherManager:
             else:
                 total_width = self.display_manager.matrix.width
                 section_width = total_width // days_to_show # Divide by 3 (or fewer if less data)
-                padding = max(2, section_width // 6)
+                max(2, section_width // 6)
                 
                 for i in range(days_to_show):
                     forecast = self.daily_forecast[i]
@@ -554,7 +553,7 @@ class WeatherManager:
                     bottom_text_y = self.display_manager.matrix.height - 8 # Starting Y for bottom text
                     available_height_for_icon = bottom_text_y - top_text_height
                     # Ensure calculated y is not negative if space is very tight
-                    calculated_y = top_text_height + (available_height_for_icon - icon_size) // 2
+                    top_text_height + (available_height_for_icon - icon_size) // 2
                     icon_y = (self.display_manager.matrix.height // 2) - 16
                     icon_x = center_x - icon_size // 2
                     WeatherIcons.draw_weather_icon(image, forecast['icon'], icon_x, icon_y, icon_size)

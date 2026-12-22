@@ -10,7 +10,7 @@ import logging
 import requests
 import json
 import os
-from typing import Dict, Any, Optional, Tuple, List, Union
+from typing import Dict, Any, Optional, Tuple, List
 from datetime import datetime, timedelta, timezone
 
 logger = logging.getLogger(__name__)
@@ -71,7 +71,7 @@ try:
     if not API_SPORTS_AVAILABLE:
         logger.warning("API-Sports key not found. Add 'api_sports': {'api_key': 'YOUR_KEY'} to config_secrets.json")
         logger.warning("Get free API key at: https://api-sports.io/ (100 requests/day free)")
-        logger.warning(f"Expected structure: {{'api_sports': {{'api_key': 'your_key_here'}}}}")
+        logger.warning("Expected structure: {'api_sports': {'api_key': 'your_key_here'}}")
         logger.warning("NOTE: api.api-sports.io domain does not resolve. API-Sports may require RapidAPI access.")
         logger.warning("Using ESPN API fallback for player stats.")
 except Exception as e:
@@ -200,7 +200,7 @@ def fetch_nfl_player_stats_api_sports(player_name: str, team_abbr: str = None) -
         # DNS resolution errors, network issues, etc.
         error_msg = str(e)
         if "Name or service not known" in error_msg or "Failed to resolve" in error_msg:
-            logger.warning(f"API-Sports DNS resolution failed for 'api.api-sports.io'. Check internet connection and DNS settings.")
+            logger.warning("API-Sports DNS resolution failed for 'api.api-sports.io'. Check internet connection and DNS settings.")
             logger.warning(f"Falling back to ESPN API. Error: {e}")
         else:
             logger.warning(f"API-Sports connection error: {e}")
@@ -289,7 +289,7 @@ def fetch_nba_player_stats_api_sports(player_name: str, team_abbr: str = None) -
     except requests.exceptions.ConnectionError as e:
         error_msg = str(e)
         if "Name or service not known" in error_msg or "Failed to resolve" in error_msg:
-            logger.warning(f"API-Sports DNS resolution failed. Falling back to ESPN API.")
+            logger.warning("API-Sports DNS resolution failed. Falling back to ESPN API.")
         else:
             logger.warning(f"API-Sports connection error: {e}")
         raise  # Re-raise to trigger ESPN fallback
@@ -371,7 +371,7 @@ def fetch_nhl_player_stats_api_sports(player_name: str, team_abbr: str = None) -
     except requests.exceptions.ConnectionError as e:
         error_msg = str(e)
         if "Name or service not known" in error_msg or "Failed to resolve" in error_msg:
-            logger.warning(f"API-Sports DNS resolution failed. Falling back to ESPN API.")
+            logger.warning("API-Sports DNS resolution failed. Falling back to ESPN API.")
         else:
             logger.warning(f"API-Sports connection error: {e}")
         raise  # Re-raise to trigger ESPN fallback
@@ -593,7 +593,7 @@ def _find_player_stats_from_boxscore_players(
                     athlete_info = athlete
 
                 values = entry.get("stats") or []
-                for label, value in zip(labels, values):
+                for label, value in zip(labels, values, strict=False):
                     key = str(label)
                     if key in combined_stats and stat_group_name:
                         key = f"{stat_group_name}_{key}"

@@ -6,7 +6,7 @@ Minimal test script to verify RGB matrix works when run as a service
 import time
 import sys
 from rgbmatrix import RGBMatrix, RGBMatrixOptions
-from PIL import Image, ImageDraw
+from PIL import Image
 
 print("Initializing RGB Matrix...")
 

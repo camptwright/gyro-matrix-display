@@ -2,12 +2,8 @@ import time
 import logging
 import requests
 import xml.etree.ElementTree as ET
-import json
-import random
-from typing import Dict, Any, List, Tuple, Optional
-from datetime import datetime, timedelta
-import os
-import urllib.parse
+from typing import Dict, Any, List
+from datetime import datetime
 import re
 import html
 from src.config_manager import ConfigManager
@@ -216,7 +212,7 @@ class NewsManager:
         # Create scrolling text with separators
         if display_headlines:
             text_parts = []
-            for i, headline in enumerate(display_headlines):
+            for _i, headline in enumerate(display_headlines):
                 feed_prefix = f"[{headline['feed']}] "
                 text_parts.append(feed_prefix + headline['title'])
                 
@@ -331,7 +327,7 @@ class NewsManager:
             else:
                 self.dynamic_duration = calculated_duration
                 
-            logger.debug(f"Dynamic duration calculation:")
+            logger.debug("Dynamic duration calculation:")
             logger.debug(f"  Display width: {display_width}px")
             logger.debug(f"  Text width: {self.total_scroll_width}px")
             logger.debug(f"  Total scroll distance: {total_scroll_distance}px")

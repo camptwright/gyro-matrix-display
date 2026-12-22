@@ -14,19 +14,15 @@ Key Features:
 - Memory-efficient data storage
 """
 
-import os
 import time
 import logging
 import threading
 import requests
-from typing import Dict, Any, Optional, List, Callable, Union
-from datetime import datetime, timedelta
+from typing import Dict, Any, Optional, Callable
 from dataclasses import dataclass, field
 from enum import Enum
-import json
 import queue
-from concurrent.futures import ThreadPoolExecutor, Future
-import weakref
+from concurrent.futures import ThreadPoolExecutor
 from src.cache_manager import CacheManager
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -221,7 +217,7 @@ class BackgroundDataService:
             self.stats['cache_misses'] += 1
         
         # Submit to executor
-        future = self.executor.submit(self._fetch_data_worker, request)
+        self.executor.submit(self._fetch_data_worker, request)
         
         logger.info(f"Submitted background fetch request {request_id} for {sport} {year}")
         return request_id
@@ -455,11 +451,11 @@ class BackgroundDataService:
         Args:
             older_than_hours: Clear requests older than this many hours
         """
-        cutoff_time = time.time() - (older_than_hours * 3600)
+        time.time() - (older_than_hours * 3600)
         
         with self._lock:
             to_remove = []
-            for request_id, result in self.completed_requests.items():
+            for request_id, _result in self.completed_requests.items():
                 # We don't store creation time in results, so we'll use a simple count-based approach
                 # In a real implementation, you'd want to store timestamps
                 if len(self.completed_requests) > 1000:  # Keep last 1000 results

@@ -7,7 +7,6 @@ from datetime import datetime, timedelta, timezone
 import os
 from PIL import Image, ImageDraw, ImageFont
 import freetype
-import numpy as np
 from .cache_manager import CacheManager
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -300,7 +299,7 @@ class BaseMiLBManager(Baseball):
                     status_x = (width - status_width) // 2
                     status_y = 2
                     self._draw_text_with_outline(draw, status_text, (status_x, status_y), fallback_font)
-            except Exception as e:
+            except Exception:
                 # As a last resort, draw with default PIL font
                 status_x = 2
                 status_y = 2
@@ -354,7 +353,7 @@ class BaseMiLBManager(Baseball):
                         self.logger.warning(f"[MiLB] Could not load PressStart2P fonts: {e}, using default")
                         date_font = ImageFont.load_default()
                         time_font = ImageFont.load_default()
-                self.logger.debug(f"[MiLB] Fonts prepared successfully")
+                self.logger.debug("[MiLB] Fonts prepared successfully")
             except Exception as e:
                 self.logger.error(f"[MiLB] Failed to prepare fonts: {e}")
                 # Fallback to default font
@@ -735,12 +734,10 @@ class BaseMiLBManager(Baseball):
             self.logger.debug(f"Could not find team abbreviation for '{away_team_name}'. Using '{away_abbr}'.")
 
         # Get team records
-        away_record = game['away'].get('record', {}).get('wins', 0)
-        away_losses = game['away'].get('record', {}).get('losses', 0)
-        home_record = game['home'].get('record', {}).get('wins', 0)
-        home_losses = game['home'].get('record', {}).get('losses', 0)
-        away_record_str = f"{away_record}-{away_losses}"
-        home_record_str = f"{home_record}-{home_losses}"
+        game['away'].get('record', {}).get('wins', 0)
+        game['away'].get('record', {}).get('losses', 0)
+        game['home'].get('record', {}).get('wins', 0)
+        game['home'].get('record', {}).get('losses', 0)
 
         is_favorite_game = (home_abbr in self.favorite_teams or away_abbr in self.favorite_teams)
         
@@ -1554,7 +1551,7 @@ class MiLBRecentManager(BaseMiLBManager, SportsRecent):
                 # Fallback: if no final games found, show any recent games for favorite teams
                 logger.info("[MiLB] No final games found for favorite teams, checking for any recent games...")
                 fallback_games = []
-                for game_id, game in games.items():
+                for _game_id, game in games.items():
                     if (game.get('home_team') in self.favorite_teams or game.get('away_team') in self.favorite_teams):
                         start_time_str = game.get('start_time')
                         if not start_time_str:
@@ -1609,7 +1606,6 @@ class MiLBRecentManager(BaseMiLBManager, SportsRecent):
                 self.current_game_index = (self.current_game_index + 1) % len(self.recent_games)
                 self.current_game = self.recent_games[self.current_game_index]
                 self.last_game_switch = current_time
-                force_clear = True  # Force clear when switching games
             
             # Create and display the game image
             game_image = self._create_game_display(self.current_game)
@@ -1679,7 +1675,7 @@ class MiLBUpcomingManager(BaseMiLBManager, SportsUpcoming):
                         
                         # Check if the data structure is corrupted
                         if not isinstance(sample_value, dict):
-                            self.logger.error(f"[MiLB] Cache data appears corrupted. Clearing cache and refetching.")
+                            self.logger.error("[MiLB] Cache data appears corrupted. Clearing cache and refetching.")
                             self.cache_manager.clear_cache("milb_live_api_data")
                             games = self._fetch_milb_api_data(use_cache=False)
                 else:
@@ -1785,7 +1781,7 @@ class MiLBUpcomingManager(BaseMiLBManager, SportsUpcoming):
                 
             # Compare new list with old list to see if an update is needed
             if self.upcoming_games != new_upcoming_games:
-                self.logger.info(f"[MiLB] Upcoming games have changed. Updating list.")
+                self.logger.info("[MiLB] Upcoming games have changed. Updating list.")
                 self.upcoming_games = new_upcoming_games
                 
                 # Reset current_game if the list is updated
@@ -1830,7 +1826,6 @@ class MiLBUpcomingManager(BaseMiLBManager, SportsUpcoming):
                 self.current_game_index = (self.current_game_index + 1) % len(self.upcoming_games)
                 self.current_game = self.upcoming_games[self.current_game_index]
                 self.last_game_switch = current_time
-                force_clear = True  # Force clear when switching games
                 self.logger.debug(f"[MiLB] Switched to game {self.current_game_index}: {self.current_game.get('away_team')} @ {self.current_game.get('home_team')}")
             
             # Create and display the game image
@@ -1841,7 +1836,7 @@ class MiLBUpcomingManager(BaseMiLBManager, SportsUpcoming):
                 self.display_manager.draw = ImageDraw.Draw(self.display_manager.image)
                 self.display_manager.update_display()
             else:
-                self.logger.debug(f"[MiLB] No current game to display")
+                self.logger.debug("[MiLB] No current game to display")
             
         except Exception as e:
             self.logger.error(f"[MiLB] Error displaying upcoming game: {e}", exc_info=True) 

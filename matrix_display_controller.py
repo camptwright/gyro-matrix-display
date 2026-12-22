@@ -12,11 +12,9 @@ import json
 import os
 import io
 import threading
-from pathlib import Path
 from typing import Dict, Any, Optional
 from datetime import datetime
 import pytz
-import requests
 
 # Configure logging
 logging.basicConfig(
@@ -36,7 +34,7 @@ except ImportError:
     RGBMatrix = None
     RGBMatrixOptions = None
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 # Import managers from LEDMatrix example if available
 # Note: These are optional - the system works with basic fallback displays if not available
@@ -457,7 +455,7 @@ class DisplayController:
         
         # Try to initialize music manager (works independently of other managers)
         try:
-            from src.music_manager import MusicManager, SkipModuleException
+            from src.music_manager import MusicManager  # SkipModuleException is imported at module level
             # Create a display manager wrapper for compatibility
             class DisplayManagerWrapper:
                 def __init__(self, matrix):
@@ -763,7 +761,7 @@ class DisplayController:
             if music_enabled and not self.music_manager:
                 # Music was just enabled, try to initialize it
                 try:
-                    from src.music_manager import MusicManager, SkipModuleException
+                    from src.music_manager import MusicManager
                     class DisplayManagerWrapper:
                         def __init__(self, matrix):
                             self.matrix = matrix
@@ -1070,7 +1068,7 @@ class DisplayController:
                     logger.debug(f"Using cached date range games for {sport_id} ({len(all_games)} games)")
                 else:
                     # Fetch games using sport-specific date ranges
-                    from sports_fetcher import fetch_espn_scores_for_date_range, fetch_espn_scores_for_week, fetch_ncaaf_games_with_week_iteration
+                    from sports_fetcher import fetch_espn_scores_for_date_range
                     
                     # Every sport pulls the same window: FAVORITES_WINDOW_DAYS
                     # back and ahead (games outside it are dropped below too).
@@ -1640,18 +1638,15 @@ class DisplayController:
             
             # Get timezone from current clock location, not default
             tz = self.clock_timezone  # Default fallback
-            location_name = ""
             if self.clock_locations and self.current_clock_location < len(self.clock_locations):
                 location = self.clock_locations[self.current_clock_location]
                 if isinstance(location, dict):
                     tz_str = location.get('timezone', location.get('tz', ''))
-                    location_name = location.get('name', location.get('label', ''))
+                    location.get('name', location.get('label', ''))
                 elif isinstance(location, str):
                     tz_str = location
-                    location_name = location
                 else:
                     tz_str = str(location)
-                    location_name = tz_str
                 
                 if tz_str:
                     try:
@@ -2130,7 +2125,7 @@ class DisplayController:
             ticker_list = self.stocks_list
             current_index = self.current_stock_index
             if not ticker_list or current_index >= len(ticker_list):
-                logger.warning(f"No stocks configured or invalid index")
+                logger.warning("No stocks configured or invalid index")
                 self.matrix.draw_text("NO STOCKS", y=10, color=(255, 0, 0), small=True, center=True)
                 self.matrix.update()
                 return
@@ -2139,7 +2134,7 @@ class DisplayController:
             ticker_list = self.crypto_list
             current_index = self.current_crypto_index
             if not ticker_list or current_index >= len(ticker_list):
-                logger.warning(f"No crypto configured or invalid index")
+                logger.warning("No crypto configured or invalid index")
                 self.matrix.draw_text("NO CRYPTO", y=10, color=(255, 0, 0), small=True, center=True)
                 self.matrix.update()
                 return
@@ -2179,7 +2174,6 @@ class DisplayController:
             symbol = symbol[:-4]
 
         if data and self.matrix.draw:
-            fonts = self.matrix.fonts
             W = self.matrix.image.width
             price = data.get('price', 0) or 0
             change_pct = data.get('change_percent', 0) or 0

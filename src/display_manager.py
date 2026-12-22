@@ -5,10 +5,9 @@ else:
     from rgbmatrix import RGBMatrix, RGBMatrixOptions
 from PIL import Image, ImageDraw, ImageFont
 import time
-from typing import Dict, Any, List, Tuple
+from typing import Dict, Any, List
 import logging
 import math
-from .weather_icons import WeatherIcons
 import os
 import freetype
 
@@ -57,7 +56,7 @@ class DisplayManager:
         
     def _setup_matrix(self):
         """Initialize the RGB matrix with configuration settings."""
-        setup_start = time.time()
+        time.time()
         
         try:
             # Allow callers (e.g., web UI) to force non-hardware fallback mode

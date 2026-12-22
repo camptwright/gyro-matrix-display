@@ -1,10 +1,6 @@
-import os
-import time
 import logging
-import requests
-import json
-from typing import Dict, Any, Optional, List
-from datetime import datetime, timedelta
+from typing import Dict, Any, Optional
+from datetime import datetime
 from src.display_manager import DisplayManager
 from src.cache_manager import CacheManager # Keep CacheManager import
 import pytz

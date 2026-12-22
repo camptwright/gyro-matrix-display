@@ -7,10 +7,9 @@ fields and data structures.
 """
 
 from abc import ABC, abstractmethod
-from typing import Dict, Any, Optional, List
+from typing import Dict, Optional
 import logging
 from datetime import datetime
-import pytz
 
 class APIDataExtractor(ABC):
     """Abstract base class for API data extraction."""

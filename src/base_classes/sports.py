@@ -4,7 +4,7 @@ import time
 from abc import ABC, abstractmethod
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 import pytz
 import requests
@@ -140,7 +140,7 @@ class SportsCore(ABC):
                 self._last_warning_time = 0
             if current_time - getattr(self, '_last_warning_time', 0) > 300:
                 self.logger.warning(f"No game data available to display in {self.__class__.__name__}")
-                setattr(self, '_last_warning_time', current_time)
+                self._last_warning_time = current_time
             return
 
         try:
@@ -543,7 +543,7 @@ class SportsCore(ABC):
             self.logger.warning(f"Error fetching this weeks games for {self.sport} - {self.league} - {date_str}: {e}")
         return None
 
-    def _custom_scorebug_layout(self, game: dict, draw_overlay: ImageDraw.ImageDraw):
+    def _custom_scorebug_layout(self, game: dict, draw_overlay: ImageDraw.ImageDraw):  # noqa: B027 - optional hook
         pass
 
 class SportsUpcoming(SportsCore):
@@ -646,7 +646,7 @@ class SportsUpcoming(SportsCore):
             should_log = (
                  current_time - self.last_log_time >= self.log_interval or
                  len(team_games) != len(self.games_list) or
-                 any(g1['id'] != g2.get('id') for g1, g2 in zip(self.games_list, team_games)) or
+                 any(g1['id'] != g2.get('id') for g1, g2 in zip(self.games_list, team_games, strict=False)) or
                  (not self.games_list and team_games)
              )
 
@@ -755,7 +755,7 @@ class SportsUpcoming(SportsCore):
             if self.show_records or self.show_ranking:
                 try:
                     record_font = ImageFont.truetype("assets/fonts/4x6-font.ttf", 6)
-                    self.logger.debug(f"Loaded 6px record font successfully")
+                    self.logger.debug("Loaded 6px record font successfully")
                 except IOError:
                     record_font = ImageFont.load_default()
                     self.logger.warning(f"Failed to load 6px font, using default font (size: {record_font.size})")
@@ -1052,7 +1052,7 @@ class SportsRecent(SportsCore):
             if self.show_records or self.show_ranking:
                 try:
                     record_font = ImageFont.truetype("assets/fonts/4x6-font.ttf", 6)
-                    self.logger.debug(f"Loaded 6px record font successfully")
+                    self.logger.debug("Loaded 6px record font successfully")
                 except IOError:
                     record_font = ImageFont.load_default()
                     self.logger.warning(f"Failed to load 6px font, using default font (size: {record_font.size})")
@@ -1239,7 +1239,7 @@ class SportsLive(SportsCore):
                     should_log = (
                         current_time_for_log - self.last_log_time >= self.log_interval or
                         len(new_live_games) != len(self.live_games) or
-                        any(g1['id'] != g2.get('id') for g1, g2 in zip(self.live_games, new_live_games)) or # Check if game IDs changed
+                        any(g1['id'] != g2.get('id') for g1, g2 in zip(self.live_games, new_live_games, strict=False)) or # Check if game IDs changed
                         (not self.live_games and new_live_games) # Log if games appeared
                     )
 

@@ -4,7 +4,6 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 import pytz
-import requests
 
 from src.base_classes.basketball import Basketball, BasketballLive
 from src.base_classes.sports import SportsRecent, SportsUpcoming

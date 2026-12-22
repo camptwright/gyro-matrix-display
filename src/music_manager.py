@@ -3,10 +3,9 @@ import threading
 from enum import Enum, auto
 import logging
 import json
-import os
 from io import BytesIO
 import requests
-from typing import Union, Dict, Any, Optional
+from typing import Union
 from PIL import Image, ImageEnhance
 import queue # Added import
 

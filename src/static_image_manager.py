@@ -1,9 +1,8 @@
 import logging
 import os
 import time
-from typing import Optional, Tuple
-from PIL import Image, ImageOps
-import json
+from typing import Tuple
+from PIL import Image
 
 from .display_manager import DisplayManager
 

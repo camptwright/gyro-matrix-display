@@ -1,11 +1,8 @@
-import time
 import logging
 import requests
 import json
-from datetime import datetime, timedelta, timezone
 from src.cache_manager import CacheManager
-import pytz
-from typing import Dict, Any, Optional, List
+from typing import Dict, Any, Optional
 
 # Import the API counter function from web interface
 try:

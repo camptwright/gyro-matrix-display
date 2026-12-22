@@ -3,7 +3,6 @@ import json
 import logging
 from datetime import date
 from PIL import ImageDraw, ImageFont
-from src.config_manager import ConfigManager
 import time
 try:
     import freetype
@@ -264,7 +263,7 @@ class OfTheDayManager:
                 logger.debug(f"Attempting to load {category_name} from: {file_path}")
                 
                 if os.path.exists(file_path):
-                    logger.debug(f"File exists, checking permissions...")
+                    logger.debug("File exists, checking permissions...")
                     if not os.access(file_path, os.R_OK):
                         logger.error(f"File exists but is not readable: {file_path}")
                         self.data_files[category_name] = {}
@@ -577,7 +576,7 @@ class OfTheDayManager:
         if not self.current_items:
             current_time = time.time()
             if not hasattr(self, 'last_warning_time') or current_time - self.last_warning_time > 10:
-                logger.warning(f"OfTheDayManager has no current items.")
+                logger.warning("OfTheDayManager has no current items.")
                 self.last_warning_time = current_time
             return
         now = time.time()

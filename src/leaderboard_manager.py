@@ -3,7 +3,6 @@ import logging
 import requests
 from typing import Dict, Any, List, Optional
 import os
-import time
 from PIL import Image, ImageDraw, ImageFont
 from pathlib import Path
 try:
@@ -1203,7 +1202,7 @@ class LeaderboardManager:
                 self.dynamic_duration = max(45, int(self.total_scroll_width / 20))
                 logger.debug(f"Adjusted duration for content: {self.dynamic_duration}s (content width: {self.total_scroll_width}px)")
                 
-            logger.info(f"Leaderboard dynamic duration calculation:")
+            logger.info("Leaderboard dynamic duration calculation:")
             logger.info(f"  Display width: {display_width}px")
             logger.info(f"  Content width: {self.total_scroll_width}px")
             logger.info(f"  Total scroll distance: {total_scroll_distance}px")
@@ -1443,7 +1442,7 @@ class LeaderboardManager:
                 else:
                     # Not enough time, reset to beginning for clean transition
                     logger.warning(f"Not enough time to complete content display - remaining: {remaining_time:.1f}s, needed: {time_to_complete:.1f}s")
-                    logger.debug(f"Resetting scroll position for clean transition")
+                    logger.debug("Resetting scroll position for clean transition")
                     self.scroll_position = 0
             
             # Create the visible part of the image by cropping from the leaderboard_image

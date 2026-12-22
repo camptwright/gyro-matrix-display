@@ -1,18 +1,9 @@
-import os
-import time
 import logging
-import requests
-import json
 from typing import Dict, Any, Optional
-from PIL import Image, ImageDraw, ImageFont
-from datetime import datetime, timezone
+from datetime import datetime
 from src.display_manager import DisplayManager
 from src.cache_manager import CacheManager # Keep CacheManager import
-from src.odds_manager import OddsManager
-from src.logo_downloader import download_missing_logo
 import pytz
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
 from src.base_classes.sports import SportsRecent, SportsUpcoming
 from src.base_classes.hockey import Hockey, HockeyLive
 from pathlib import Path

@@ -1,14 +1,9 @@
 import time
 import logging
 import requests
-import json
 import random
 from typing import Dict, Any, List, Tuple
 from datetime import datetime
-import os
-import urllib.parse
-import re
-from src.config_manager import ConfigManager
 from PIL import Image, ImageDraw
 from .cache_manager import CacheManager
 from requests.adapters import HTTPAdapter
@@ -106,7 +101,7 @@ class StockNewsManager:
         """Fetch news data for a stock from Yahoo Finance."""
         try:
             # Use Yahoo Finance query1 API for news data
-            url = f"https://query1.finance.yahoo.com/v1/finance/search"
+            url = "https://query1.finance.yahoo.com/v1/finance/search"
             params = {
                 'q': symbol,
                 'lang': 'en-US',
@@ -171,8 +166,8 @@ class StockNewsManager:
             
     def update_news_data(self):
         """Update news data from API."""
-        current_time = time.time()
-        update_interval = self.stock_news_config.get('update_interval', 3600)
+        time.time()
+        self.stock_news_config.get('update_interval', 3600)
         
         # Check if we're currently scrolling and defer the update if so
         if self.display_manager.is_currently_scrolling():
@@ -297,7 +292,7 @@ class StockNewsManager:
             
             # Create the full image with calculated width
             full_image = Image.new('RGB', (total_width, height), (0, 0, 0))
-            draw = ImageDraw.Draw(full_image)
+            ImageDraw.Draw(full_image)
             
             # Now paste all news images with proper spacing
             current_x = screen_width_gap  # Start after initial gap
@@ -496,7 +491,7 @@ class StockNewsManager:
             else:
                 self.dynamic_duration = calculated_duration
                 
-            logger.debug(f"Stock news dynamic duration calculation:")
+            logger.debug("Stock news dynamic duration calculation:")
             logger.debug(f"  Display width: {display_width}px")
             logger.debug(f"  Text width: {self.total_scroll_width}px")
             logger.debug(f"  Total scroll distance: {total_scroll_distance}px")

@@ -3,14 +3,13 @@ import logging
 import requests
 import json
 import random
-from typing import Dict, Any, List, Tuple
+from typing import Dict, Any, Tuple
 from datetime import datetime
 import os
 import urllib.parse
 import re
 from PIL import Image, ImageDraw, ImageFont
 import numpy as np
-import hashlib
 from .cache_manager import CacheManager
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -367,8 +366,8 @@ class StockManager:
 
     def update_stock_data(self):
         """Update stock data from API."""
-        current_time = time.time()
-        update_interval = self.stocks_config.get('update_interval', 600)
+        time.time()
+        self.stocks_config.get('update_interval', 600)
         
         # Check if we're currently scrolling and defer the update if so
         if self.display_manager.is_currently_scrolling():
@@ -484,7 +483,6 @@ class StockManager:
         
         # Draw symbol, price, and change in a centered column
         # Use the fonts from display_manager
-        regular_font = self.display_manager.regular_font
         small_font = self.display_manager.small_font
         
         # Create smaller versions of the fonts for symbol and price
@@ -754,7 +752,7 @@ class StockManager:
             else:
                 self.dynamic_duration = calculated_duration
                 
-            logger.debug(f"Stock dynamic duration calculation:")
+            logger.debug("Stock dynamic duration calculation:")
             logger.debug(f"  Display width: {display_width}px")
             logger.debug(f"  Text width: {self.total_scroll_width}px")
             logger.debug(f"  Total scroll distance: {total_scroll_distance}px")

@@ -3,14 +3,13 @@ import time
 import logging
 import requests
 import json
-from typing import Dict, Any, Optional, List
+from typing import Dict, Any, Optional
 from PIL import Image, ImageDraw, ImageFont
 import random # Import random for placeholder logo generation
 from pathlib import Path
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from src.display_manager import DisplayManager
 from src.cache_manager import CacheManager
-from src.config_manager import ConfigManager
 from src.odds_manager import OddsManager
 from src.logo_downloader import download_missing_logo, get_soccer_league_key
 from src.background_data_service import get_background_service
@@ -254,9 +253,9 @@ class BaseSoccerManager:
 
     def _fetch_soccer_api_data(self, use_cache: bool = True) -> Optional[Dict]:
         """Fetch and cache data for all managers to share, iterating through target leagues."""
-        current_time = time.time()
+        time.time()
         all_data = {"events": []}
-        favorite_teams = self.soccer_config.get("favorite_teams", [])
+        self.soccer_config.get("favorite_teams", [])
         target_leagues_config = self.soccer_config.get("leagues", list(LEAGUE_SLUGS.keys()))
         upcoming_fetch_days = self.soccer_config.get("upcoming_fetch_days", 1)
 
@@ -423,7 +422,7 @@ class BaseSoccerManager:
                             
             except (OSError, PermissionError) as e:
                 self.logger.warning(f"Permission denied listing directory {self.logo_dir}: {e}")
-                self.logger.warning(f"Please run: sudo ./fix_assets_permissions.sh")
+                self.logger.warning("Please run: sudo ./fix_assets_permissions.sh")
         
         if logo_path is None:
             logo_path = expected_path  # Use original path for creation attempts
@@ -489,7 +488,7 @@ class BaseSoccerManager:
                             raise PermissionError("No writable cache directory available")
                     except (PermissionError, OSError) as pe:
                         self.logger.warning(f"Permission denied creating placeholder logo for {team_abbrev}: {pe}")
-                        self.logger.warning(f"Please run: sudo ./fix_assets_permissions.sh")
+                        self.logger.warning("Please run: sudo ./fix_assets_permissions.sh")
                         # Return a simple in-memory placeholder instead
                         logo = Image.new('RGBA', (36, 36), (random.randint(50, 200), random.randint(50, 200), random.randint(50, 200), 255))
                         self._logo_cache[team_abbrev] = logo
@@ -518,7 +517,7 @@ class BaseSoccerManager:
                     return logo
                 except PermissionError as pe:
                     self.logger.warning(f"Permission denied accessing logo for {team_abbrev}: {pe}")
-                    self.logger.warning(f"Please run: sudo ./fix_assets_permissions.sh")
+                    self.logger.warning("Please run: sudo ./fix_assets_permissions.sh")
                     # Return a simple in-memory placeholder instead
                     logo = Image.new('RGBA', (36, 36), (random.randint(50, 200), random.randint(50, 200), random.randint(50, 200), 255))
                     self._logo_cache[team_abbrev] = logo
@@ -535,7 +534,7 @@ class BaseSoccerManager:
         """Format game time display for soccer (e.g., HT, FT, 45', 90+2')."""
         status_type = status["type"]["name"]
         clock = status.get("displayClock", "0:00")
-        period = status.get("period", 0)
+        status.get("period", 0)
 
         if status_type == "STATUS_FINAL":
             return "FT"
@@ -675,8 +674,7 @@ class BaseSoccerManager:
             abbr_height = abbr_font.size if hasattr(abbr_font, 'size') else 6
             abbr_y = self.display_height - abbr_height - 1 # Position at the very bottom
             
-            status_font = self.fonts['status']
-            status_y = 1 # Status/Time at the top center
+            self.fonts['status']
             score_font = self.fonts['score']
             score_height = score_font.size if hasattr(score_font, 'size') else 10
             score_y = (self.display_height - score_height) // 2 # Center score vertically
@@ -691,7 +689,7 @@ class BaseSoccerManager:
             away_abbr = game.get("away_abbr", "AWAY")
             home_abbr = game.get("home_abbr", "HOME")
             
-            away_abbr_width = draw.textlength(away_abbr, font=abbr_font)
+            draw.textlength(away_abbr, font=abbr_font)
             home_abbr_width = draw.textlength(home_abbr, font=abbr_font)
 
             # Position abbreviations: One left-aligned, one right-aligned
